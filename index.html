@@ -1,0 +1,3742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Navidad 🎄✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- QRCode.js para generar y descargar el QR en 1 clic -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            guindo: '#7a1c2e',
+            rojoNav: '#d62828',
+            verdePino: '#2b7a3d',
+            rosadoClaro: '#f4acb7',
+            cremaCarta: '#fffaf3',
+            dorado: '#ffd166'
+          },
+          fontFamily: {
+            serifTitle: ['"Playfair Display"', 'Georgia', 'serif'],
+            serifSub: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            hand: ['"Patrick Hand"', '"Caveat"', 'cursive'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #9e6b8b 0%, #c686a4 34%, #d99bb3 64%, #f7dce4 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvasContainer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    .splash-glass {
+      background: rgba(255, 250, 251, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 24px 60px rgba(84, 22, 46, 0.28);
+    }
+
+    .floating-glass {
+      background: rgba(54, 15, 31, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 245, 238, 0.36);
+      box-shadow: 0 10px 28px rgba(32, 8, 18, 0.34);
+    }
+
+    .nav-pill-btn {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nav-pill-btn:active {
+      transform: scale(0.93);
+    }
+    .nav-pill-btn.active-tab {
+      background: linear-gradient(135deg, #d62828 0%, #7a1c2e 100%);
+      border-color: rgba(255, 209, 102, 0.82);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(214, 40, 40, 0.45);
+    }
+
+    .subtitle-glow {
+      text-shadow: 0 1px 10px rgba(255, 250, 245, 0.95), 0 2px 12px rgba(90, 20, 45, 0.35);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+    .animate-tree-float {
+      animation: gentleFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.32); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: soundWave 0.82s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.18s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: spinVinyl 6s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    .letter-paper {
+      background-color: #fffaf5;
+      background-image:
+        radial-gradient(rgba(122, 28, 46, 0.045) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(244, 172, 183, 0.18) 100%);
+      background-size: 18px 18px, 100% 100%;
+      box-shadow: 0 25px 60px rgba(38, 10, 22, 0.55), inset 0 0 24px rgba(244, 172, 183, 0.25);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(122, 28, 46, 0.06);
+      border-radius: 10px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(122, 28, 46, 0.28);
+      border-radius: 10px;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes lyricLinePop {
+      0% { opacity: 0.45; transform: translateY(5px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lyric-active-pop {
+      animation: lyricLinePop 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes envelopeBob {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-2deg); }
+      50% { transform: translate(-50%, -50%) translateY(-5px) rotate(2deg); }
+    }
+    .envelope-anchor-btn {
+      animation: envelopeBob 2.6s ease-in-out infinite;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      perspective: 500px;
+    }
+    .envelope-anchor-btn:active {
+      transform: translate(-50%, -50%) scale(0.92) !important;
+    }
+    .envelope-anchor-btn.is-opening {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.26) translateY(-8px) !important;
+    }
+    .envelope-flap {
+      transform-box: fill-box;
+      transform-origin: 50% 0%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-anchor-btn.is-opening .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-inner-card {
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    }
+    .envelope-anchor-btn.is-opening .envelope-inner-card {
+      transform: translateY(-15px);
+    }
+    .envelope-seal {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .envelope-anchor-btn.is-opening .envelope-seal {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+
+    .xmas-title-outline {
+      text-shadow:
+        0 2px 0 #fffaf5,
+        0 -1px 0 #fffaf5,
+        2px 0 0 #fffaf5,
+        -2px 0 0 #fffaf5,
+        0 0 18px rgba(255, 250, 245, 0.95),
+        0 5px 18px rgba(58, 12, 26, 0.42);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ESCENA 3D PRINCIPAL -->
+  <div id="canvasContainer"></div>
+
+  <!-- TOAST DE CONFIRMACIÓN -->
+  <div id="toastBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#2b0c18]/95 border border-dorado text-white text-xs font-semibold shadow-2xl flex items-center gap-2 pointer-events-none max-w-[90vw] text-center">
+    <span id="toastText">✅ Cambios guardados</span>
+  </div>
+
+  <!-- REPRODUCTORES DE AUDIO CON PRECARGA INMEDIATA DESDE LA CARPETA (snowman.mp3 y cancion.mp3) -->
+  <audio id="localSnowmanAudioEl" src="snowman.mp3" preload="auto" loop class="hidden"></audio>
+  <audio id="customMenuAudioEl" src="cancion.mp3" preload="auto" class="hidden"></audio>
+
+  <!-- BOTÓN SOBRE ANCLADO JUNTO A LA PAREJA ABRAZADA EN 3D (SIN TAPARLOS) -->
+  <button
+    id="coupleEnvelopeBtn"
+    type="button"
+    onclick="openLetterFromCouple()"
+    aria-label="Abrir carta de la pareja"
+    class="envelope-anchor-btn hidden fixed z-30 pointer-events-auto flex flex-col items-center group cursor-pointer focus:outline-none"
+    style="left: 18%; top: 56%;"
+  >
+    <div class="relative w-10 h-8 min-[400px]:w-12 min-[400px]:h-10 sm:w-14 sm:h-11 rounded-xl sm:rounded-2xl bg-cremaCarta/95 border-2 border-dorado shadow-[0_10px_25px_rgba(107,20,38,0.45)] flex items-center justify-center group-hover:scale-110 transition-transform overflow-visible">
+      <svg viewBox="0 0 64 52" class="w-8 h-6 min-[400px]:w-10 min-[400px]:h-8 sm:w-11 sm:h-9 overflow-visible">
+        <rect x="4" y="10" width="56" height="36" rx="5" fill="#f3dfc1" stroke="#6b1426" stroke-width="2.5" />
+        <g class="envelope-inner-card">
+          <rect x="10" y="13" width="44" height="28" rx="3" fill="#fffaf3" stroke="#d4a373" stroke-width="1.8" />
+          <line x1="16" y1="20" x2="48" y2="20" stroke="#c82333" stroke-width="2" stroke-linecap="round" />
+          <line x1="16" y1="26" x2="42" y2="26" stroke="#2b7a3d" stroke-width="2" stroke-linecap="round" />
+          <text x="32" y="36" text-anchor="middle" font-size="9" fill="#d62828">♥</text>
+        </g>
+        <polygon points="4,12 32,31 60,12 60,46 4,46" fill="#fffaf3" stroke="#6b1426" stroke-width="2.5" stroke-linejoin="round" />
+        <polygon class="envelope-flap" points="4,10 32,30 60,10" fill="#fce8ec" stroke="#c82333" stroke-width="2.5" stroke-linejoin="round" />
+        <g class="envelope-seal">
+          <circle cx="32" cy="28" r="6.5" fill="#f7cad0" stroke="#6b1426" stroke-width="2" />
+          <text x="32" y="31" text-anchor="middle" font-size="8" fill="#c82333">♥</text>
+        </g>
+      </svg>
+    </div>
+    <span id="envelopeBtnLabelDisplay" class="mt-1 px-2 min-[400px]:px-2.5 py-0.5 rounded-full bg-[#6b1426]/95 border border-dorado/85 text-white text-[9px] min-[400px]:text-[10px] font-semibold tracking-wide shadow-md whitespace-nowrap">
+      💌 Abrir carta ✨
+    </span>
+  </button>
+
+  <!-- 1. PANTALLA DE ENTRADA ("Toca para iniciar") -->
+  <div id="splashScreen" class="fixed inset-0 z-40 flex items-center justify-center px-6 transition-opacity duration-400">
+    <div class="splash-glass rounded-3xl px-8 py-9 max-w-[325px] w-full flex flex-col items-center text-center">
+      <div class="animate-tree-float relative w-24 h-28 flex items-center justify-center mb-3">
+        <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+          <rect x="52" y="108" width="16" height="18" rx="3" fill="#7a1c2e" />
+          <polygon points="60,56 22,110 98,110" fill="#d62828" stroke="#7a1c2e" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="60,36 30,82 90,82" fill="#e24b5b" stroke="#7a1c2e" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="60,20 38,56 82,56" fill="#f4acb7" stroke="#7a1c2e" stroke-width="2" stroke-linejoin="round" />
+          <path d="M 38,56 Q 48,61 60,55 Q 72,61 82,56" fill="none" stroke="#fffafb" stroke-width="3" stroke-linecap="round" />
+          <path d="M 30,82 Q 45,88 60,81 Q 75,88 90,82" fill="none" stroke="#fffafb" stroke-width="3" stroke-linecap="round" />
+          <circle cx="52" cy="46" r="3.5" fill="#ffd166" />
+          <circle cx="68" cy="70" r="3.5" fill="#fffafb" />
+          <circle cx="46" cy="96" r="3.5" fill="#ffd166" />
+          <circle cx="74" cy="98" r="3.5" fill="#f4acb7" />
+          <polygon points="60,3 64,13 75,13 66,19 69,29 60,23 51,29 54,19 45,13 56,13" fill="#ffd166" stroke="#d99b00" stroke-width="1" />
+        </svg>
+      </div>
+
+      <h2 id="splashTitleDisplay" class="font-serifTitle font-bold text-[30px] tracking-tight leading-tight xmas-title-outline">
+        <span class="text-rojoNav">Feliz</span> <span class="text-verdePino">Navidad</span>
+      </h2>
+      <p class="font-serifSub italic font-semibold text-lg text-[#7a1c2e]/90 mt-1 mb-6">
+        Tengo una sorpresa especial para ti
+      </p>
+
+      <button id="startExperienceBtn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rojoNav to-guindo border-2 border-dorado/80 text-white font-semibold text-base shadow-lg cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97] flex items-center justify-center gap-2">
+        <span>✨ Toca para iniciar</span>
+      </button>
+
+      <span class="mt-3 text-[11px] font-semibold text-[#5e1425]/75 tracking-wide">
+        Sube el volumen para escuchar Snowman ⛄🔊
+      </span>
+    </div>
+  </div>
+
+  <!-- 2. HUD PRINCIPAL SUPERPUESTO -->
+  <div id="hudOverlay" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5 opacity-0 transition-opacity duration-500">
+
+    <!-- Encabezado Superior Responsive -->
+    <header class="relative text-center pt-10 min-[420px]:pt-8 sm:pt-2">
+      <div class="pointer-events-auto absolute right-0 top-0 flex items-center gap-1.5">
+        <button id="replayAssemblyBtn" type="button" onclick="triggerTreeAssembly()" title="Repetir armado del árbol" class="px-2.5 py-1.5 rounded-full floating-glass text-white/95 text-xs font-medium hover:bg-black/60 active:scale-90 transition">
+          ✨
+        </button>
+        <button id="openCustomBtn" type="button" onclick="requestCustomizerAccess()" class="hidden px-3 py-1.5 rounded-full floating-glass text-white/95 text-xs font-medium flex items-center gap-1.5 hover:bg-black/60 active:scale-95 transition">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Personalizar</span>
+        </button>
+      </div>
+
+      <h1 id="mainTitleDisplay" class="font-serifTitle font-bold text-[30px] min-[380px]:text-[34px] sm:text-5xl tracking-wide leading-tight xmas-title-outline px-2">
+        <span class="text-rojoNav">Feliz</span> <span class="text-verdePino">Navidad</span>
+      </h1>
+      <p id="subTitleDisplay" class="font-serifSub italic font-semibold text-base min-[380px]:text-lg sm:text-2xl text-white/95 subtitle-glow mt-0.5">
+        Tu árbol ya amaneció
+      </p>
+
+      <div id="gestureHint" class="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-guindo/45 backdrop-blur-sm border border-white/30 text-white text-[10px] sm:text-[11px] max-w-[92vw] leading-snug transition-opacity duration-500">
+        <span>👆 Gira el árbol • Toca los 10 adornos o el sobre 💌 de la pareja</span>
+      </div>
+    </header>
+
+    <!-- Barra Inferior Responsive -->
+    <footer class="flex flex-wrap items-center justify-center gap-2 pb-1 sm:pb-2 relative">
+      <nav aria-label="Navegación del regalo" class="pointer-events-auto floating-glass rounded-full p-1.5 flex items-center gap-1.5 sm:gap-2">
+        <button id="navBtn-tree" type="button" onclick="switchSection('tree')" class="nav-pill-btn active-tab px-3.5 sm:px-4 py-2 rounded-full border border-transparent text-white/90 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+          <span>🎄</span>
+          <span>Árbol 3D</span>
+        </button>
+        <button id="navBtn-song" type="button" onclick="switchSection('song')" class="nav-pill-btn px-3.5 sm:px-4 py-2 rounded-full border border-transparent text-white/90 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap hover:bg-white/10">
+          <span>🎵</span>
+          <span>Tu Canción</span>
+        </button>
+      </nav>
+
+      <button id="toggleAudioBtn" type="button" onclick="toggleSnowmanAudio()" aria-label="Activar o silenciar música de fondo" title="Música de fondo" class="pointer-events-auto sm:absolute sm:right-0 floating-glass px-3.5 py-2.5 rounded-full text-white flex items-center gap-2 hover:bg-black/60 active:scale-90 transition">
+        <span id="audioIcon" class="text-sm leading-none">🔊</span>
+        <span id="bgSongBadgeLabel" class="text-[11px] font-semibold tracking-wide text-rosadoClaro">Snowman</span>
+        <span id="audioWaves" class="flex items-end gap-[2px] h-3">
+          <span class="wave-bar w-[2px] h-full bg-dorado rounded-full"></span>
+          <span class="wave-bar w-[2px] h-full bg-rosadoClaro rounded-full"></span>
+          <span class="wave-bar w-[2px] h-full bg-white rounded-full"></span>
+        </span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 3. MODAL DE ADORNO NAVIDEÑO INTERACTIVO (1 AL 10) -->
+  <div id="ornamentModal" onclick="if(event.target.id==='ornamentModal') closeOrnamentModal()" class="hidden fixed inset-0 z-30 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
+    <div class="animate-pop-in letter-paper rounded-3xl max-w-[345px] w-full p-5 border-2 border-dorado relative text-center">
+      <button type="button" onclick="closeOrnamentModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-guindo/10 hover:bg-guindo/20 text-guindo font-bold flex items-center justify-center text-sm">
+        ✕
+      </button>
+
+      <div id="modalOrnamentIconBox" class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-rosadoClaro/35 to-dorado/20 border border-guindo/15 flex items-center justify-center mb-3 shadow-inner text-4xl">
+        🎄
+      </div>
+
+      <span id="modalOrnamentTag" class="inline-block px-3 py-0.5 rounded-full bg-guindo text-dorado text-[11px] font-semibold tracking-wider uppercase mb-1.5">
+        Adorno #1 de 10
+      </span>
+
+      <h3 id="modalOrnamentTitle" class="font-serifSub font-bold text-xl text-guindo">
+        Esfera Dorada de los Deseos
+      </h3>
+
+      <p id="modalOrnamentMessage" class="font-hand text-[23px] leading-snug text-[#2d0c14] my-3">
+        Mensaje del adorno navideño...
+      </p>
+
+      <div class="mt-4 pt-3 border-t border-guindo/15 flex justify-between items-center gap-2 text-xs">
+        <button type="button" onclick="navigateOrnament(-1)" class="px-3 py-1.5 rounded-xl bg-guindo/10 hover:bg-guindo/20 text-guindo font-semibold transition">
+          ← Anterior
+        </button>
+        <button type="button" onclick="closeOrnamentModal()" class="px-4 py-1.5 rounded-xl bg-guindo text-white font-semibold shadow transition">
+          Cerrar
+        </button>
+        <button type="button" onclick="navigateOrnament(1)" class="px-3 py-1.5 rounded-xl bg-guindo/10 hover:bg-guindo/20 text-guindo font-semibold transition">
+          Siguiente →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MODAL DE "🎵 TU CANCIÓN" (FORMATO HORIZONTAL + RESPONSIVE) -->
+  <div id="songModal" onclick="if(event.target.id==='songModal') switchSection('tree')" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm overflow-y-auto p-3 sm:p-5 flex items-center justify-center">
+    <div class="animate-pop-in my-auto bg-gradient-to-br from-[#4a1021] via-[#310a16] to-[#1d050c] text-cremaCarta rounded-3xl max-w-[720px] w-[95vw] max-h-[90vh] overflow-y-auto custom-scroll border-2 border-dorado/75 shadow-2xl relative">
+      <button type="button" onclick="switchSection('tree')" aria-label="Cerrar reproductor" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center text-sm shadow">
+        ✕
+      </button>
+
+      <div class="p-4 sm:p-6 flex flex-col min-[540px]:flex-row items-center gap-4 sm:gap-6">
+        <!-- COLUMNA IZQUIERDA: VINILO + TÍTULO + CONTROLES Y BARRA DE PROGRESO -->
+        <div class="w-full min-[540px]:w-[44%] flex flex-col items-center text-center space-y-3 shrink-0">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-dorado/20 border border-dorado/50 text-dorado text-[10px] font-semibold tracking-wider uppercase">
+            🎵 Canción Especial
+          </span>
+
+          <div class="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+            <div id="vinylDisc" class="vinyl-spinning vinyl-paused w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#141416] border-4 border-[#2b2b30] shadow-xl flex items-center justify-center relative">
+              <div class="absolute inset-2 rounded-full border border-white/10"></div>
+              <div class="absolute inset-4 rounded-full border border-white/10"></div>
+              <div class="absolute inset-6 rounded-full border border-white/10"></div>
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-rojoNav to-guindo border-2 border-dorado flex flex-col items-center justify-center text-center p-0.5">
+                <span class="text-[10px] leading-none">🎄</span>
+                <span class="text-[6px] font-bold text-dorado uppercase tracking-tighter mt-0.5">Xmas Hit</span>
+              </div>
+              <div class="absolute w-2 h-2 rounded-full bg-[#1d050c] border border-dorado/70"></div>
+            </div>
+            <div class="absolute -right-1 top-1.5 w-9 h-1.5 bg-dorado/90 rounded-full origin-right -rotate-35 shadow"></div>
+          </div>
+
+          <div class="px-1">
+            <h3 id="menuSongTitleDisplay" class="font-serifTitle font-bold text-xl sm:text-2xl text-white leading-tight">
+              Nuestra Canción Especial
+            </h3>
+            <p id="menuSongArtistDisplay" class="text-xs text-rosadoClaro font-semibold mt-0.5">
+              Para Ti ✨
+            </p>
+          </div>
+
+          <div class="w-full rounded-2xl bg-black/35 border border-white/15 p-3 space-y-2">
+            <div class="flex items-center justify-center gap-2.5">
+              <button id="menuPlayPauseBtn" type="button" onclick="toggleMenuSongPlayback()" class="px-4 py-2 rounded-full bg-gradient-to-r from-rojoNav to-guindo border border-dorado/80 text-white font-bold text-xs shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-1.5">
+                <span id="menuPlayIcon">▶️</span>
+                <span id="menuPlayLabel">Reproducir Canción</span>
+              </button>
+              <button type="button" onclick="restartMenuSong()" title="Reiniciar canción" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition">
+                🔄
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div id="menuSongProgressTrack" onclick="seekMenuSong(event)" class="w-full h-2 bg-white/15 rounded-full overflow-hidden cursor-pointer">
+                <div id="menuSongProgressBar" class="h-full bg-gradient-to-r from-rosadoClaro via-dorado to-rojoNav w-0 transition-all duration-150"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-rosadoClaro/85 font-mono">
+                <span id="menuSongTimeNow">0:00</span>
+                <span class="text-[9px] opacity-75">Sincronizada</span>
+                <span id="menuSongTimeTotal">0:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (HORIZONTAL): LETRA SINCRONIZADA ARRIBA + DEDICATORIA ABAJO -->
+        <div class="w-full min-[540px]:w-[56%] flex flex-col justify-between gap-3 text-left pr-0 sm:pr-4">
+          <div class="rounded-2xl bg-white/6 border border-dorado/30 p-3.5 sm:p-4 space-y-2 shadow-inner">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold text-dorado uppercase tracking-wider flex items-center gap-1">
+                <span>🎶 Letra Sincronizada</span>
+              </span>
+              <div class="flex items-center gap-1">
+                <div class="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-1 py-0.5 text-[9px] text-white/85" title="Ajustar sincronización si el audio tiene intro">
+                  <button type="button" onclick="nudgeLyricSync(-0.5)" class="px-1.5 hover:text-dorado font-bold" aria-label="Adelantar letra 0.5s">−</button>
+                  <span id="lyricSyncOffsetBadge" class="px-1 font-mono text-[9px] text-dorado">0.0s</span>
+                  <button type="button" onclick="nudgeLyricSync(0.5)" class="px-1.5 hover:text-dorado font-bold" aria-label="Retrasar letra 0.5s">+</button>
+                </div>
+                <button id="toggleTranslationModeBtn" type="button" onclick="toggleLyricTranslationMode()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-dorado/45 text-[10px] font-semibold text-rosadoClaro transition">
+                  🇪🇸 Español
+                </button>
+              </div>
+            </div>
+
+            <div class="min-h-[96px] flex flex-col items-center justify-center text-center space-y-1.5 px-1">
+              <p id="menuPrevLyricDisplay" class="font-serifSub italic text-xs sm:text-sm text-white/40 line-clamp-1 transition-all duration-200">
+                ...
+              </p>
+              <p id="menuSingleLyricDisplay" class="font-serifSub italic font-bold text-lg sm:text-xl text-white leading-snug drop-shadow">
+                “Cada nota de esta canción me recuerda a ti ❤️”
+              </p>
+              <p id="menuNextLyricDisplay" class="font-serifSub italic text-xs sm:text-sm text-rosadoClaro/55 line-clamp-1 transition-all duration-200">
+                ...
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/5 border border-rosadoClaro/25 p-3.5 sm:p-4 space-y-1">
+            <p class="text-[10px] font-semibold text-rosadoClaro uppercase tracking-wider">
+              💌 Para ti:
+            </p>
+            <p id="menuSongReasonDisplay" class="font-hand text-xl sm:text-[22px] leading-snug text-cremaCarta/95">
+              De todos los regalos debajo de este árbol, lo único que realmente quiero esta Navidad eres tú. ❤️
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MODAL DE "💌 CARTA" (TARJETA CREMA + ILUSTRACIÓN ETERNO ABRAZO) -->
+  <div id="letterModal" onclick="if(event.target.id==='letterModal') switchSection('tree')" class="hidden fixed inset-0 z-30 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3.5 sm:p-6">
+    <div class="animate-pop-in letter-paper rounded-3xl max-w-[390px] w-full max-h-[86vh] flex flex-col border-2 border-[#e3cfa8] relative overflow-hidden">
+      <button type="button" onclick="switchSection('tree')" aria-label="Cerrar carta" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-[#3b1523]/10 hover:bg-[#3b1523]/20 text-[#3b1523] font-bold flex items-center justify-center text-sm transition">
+        ✕
+      </button>
+
+      <div class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-4">
+        <h2 id="letterHeadingDisplay" class="font-serifSub font-bold text-2xl sm:text-[28px] text-[#2c121b] text-center pr-5">
+          Para ti, en esta Navidad
+        </h2>
+
+        <!-- Ilustración Estilo Acuarela "Eterno Abrazo" con Árbol y Caja Guindo -->
+        <div class="rounded-2xl overflow-hidden border-2 border-[#e6b89c] shadow-md bg-[#fff6f2]">
+          <svg viewBox="0 0 360 220" class="w-full h-auto block">
+            <defs>
+              <linearGradient id="warmBgGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8f5" />
+                <stop offset="100%" stop-color="#fce4ec" />
+              </linearGradient>
+            </defs>
+            <rect width="360" height="220" fill="url(#warmBgGrad)" />
+
+            <!-- Ventana nevada -->
+            <rect x="20" y="18" width="84" height="80" rx="10" fill="#d9edf7" stroke="#cfa588" stroke-width="3.5" />
+            <line x1="62" y1="18" x2="62" y2="98" stroke="#cfa588" stroke-width="2.5" />
+            <line x1="20" y1="58" x2="104" y2="58" stroke="#cfa588" stroke-width="2.5" />
+            <circle cx="38" cy="36" r="2.2" fill="#ffffff" />
+            <circle cx="82" cy="44" r="2" fill="#ffffff" />
+            <circle cx="46" cy="76" r="2.2" fill="#ffffff" />
+
+            <!-- Piso cálido -->
+            <rect x="0" y="182" width="360" height="38" fill="#ebd0b5" />
+            <line x1="0" y1="182" x2="360" y2="182" stroke="#d4af8a" stroke-width="2" />
+
+            <!-- Árbol de Navidad -->
+            <rect x="86" y="164" width="16" height="20" rx="2.5" fill="#795548" />
+            <polygon points="94,108 46,166 142,166" fill="#2b7a3d" stroke="#1b4d27" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="94,76 56,126 132,126" fill="#348c48" stroke="#1b4d27" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="94,48 66,90 122,90" fill="#3ea054" stroke="#1b4d27" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="94,28 98,38 109,38 100,44 103,54 94,48 85,54 88,44 79,38 90,38" fill="#ffd166" stroke="#d99b00" stroke-width="1.3" />
+            <circle cx="84" cy="78" r="4" fill="#f4acb7" />
+            <circle cx="105" cy="82" r="4" fill="#ffd166" />
+            <circle cx="75" cy="114" r="4.5" fill="#d62828" />
+            <circle cx="112" cy="112" r="4.5" fill="#f4acb7" />
+            <circle cx="68" cy="150" r="5" fill="#ffd166" />
+            <circle cx="118" cy="152" r="5" fill="#d62828" />
+
+            <!-- Caja Guindo con Cerezas -->
+            <rect x="36" y="160" width="32" height="24" rx="4" fill="#7a1c2e" stroke="#420a16" stroke-width="1.8" />
+            <rect x="49" y="160" width="6" height="24" fill="#2b7a3d" />
+            <rect x="36" y="169" width="32" height="5" fill="#2b7a3d" />
+            <circle cx="49" cy="156" r="3.2" fill="#d62828" />
+            <circle cx="55" cy="156" r="3.2" fill="#d62828" />
+            <circle cx="52" cy="151" r="3.2" fill="#ef5350" />
+
+            <!-- Pareja Eterno Abrazo -->
+            <g transform="translate(178, 22)">
+              <g transform="translate(52, 0)">
+                <path d="M 18,98 C 14,124 14,154 16,174 L 84,174 C 88,150 86,118 74,96 C 62,88 30,88 18,98 Z" fill="#9c4638" stroke="#5c2820" stroke-width="2" />
+                <rect x="34" y="76" width="18" height="20" rx="7" fill="#ffdfc4" stroke="#7c4d3b" stroke-width="1.6" />
+                <g transform="translate(42, 54) rotate(-12)">
+                  <ellipse cx="0" cy="4" rx="25" ry="27" fill="#ffdfc4" stroke="#7c4d3b" stroke-width="1.8" />
+                  <path d="M -25,2 C -26,-20 -10,-28 10,-25 C 24,-22 28,-8 25,8 C 20,2 14,-6 4,-7 C -8,-8 -18,-2 -25,2 Z" fill="#241715" />
+                  <path d="M -15,5 Q -10,10 -5,5" fill="none" stroke="#3b231e" stroke-width="2" stroke-linecap="round" />
+                  <ellipse cx="-11" cy="12" rx="6" ry="3.2" fill="#e87a7a" opacity="0.55" />
+                  <path d="M -16,18 Q -11,22 -6,19" fill="none" stroke="#5c2820" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M -22,-14 C -10,-38 22,-36 34,-12 L 42,2 L 26,4 L 22,-8 L -22,-10 Z" fill="#c82333" stroke="#7a1c2e" stroke-width="1.6" stroke-linejoin="round" />
+                  <rect x="-25" y="-16" width="52" height="9" rx="4.5" fill="#fffaf3" stroke="#d4c5b9" stroke-width="1.4" />
+                  <circle cx="43" cy="4" r="7.5" fill="#fffaf3" stroke="#d4c5b9" stroke-width="1.4" />
+                </g>
+              </g>
+
+              <g transform="translate(0, 32)">
+                <path d="M 14,88 C 8,112 10,134 14,142 L 72,142 C 74,124 70,102 58,86 C 46,78 24,78 14,88 Z" fill="#d4d7dc" stroke="#6e737b" stroke-width="1.9" />
+                <g transform="translate(42, 54) rotate(10)">
+                  <ellipse cx="0" cy="4" rx="23" ry="24" fill="#ffdfc4" stroke="#7c4d3b" stroke-width="1.8" />
+                  <path d="M -23,4 C -24,-18 -8,-25 10,-22 C 22,-19 25,-6 22,8 C 16,0 8,-5 -2,-4 C -10,-3 -17,1 -23,4 Z" fill="#7c4a32" />
+                  <ellipse cx="-21" cy="14" rx="5.5" ry="6.5" fill="#7c4a32" stroke="#4e2d1e" stroke-width="1.4" />
+                  <ellipse cx="-24" cy="25" rx="5.2" ry="6.2" fill="#7c4a32" stroke="#4e2d1e" stroke-width="1.4" />
+                  <ellipse cx="-26" cy="36" rx="4.8" ry="5.8" fill="#7c4a32" stroke="#4e2d1e" stroke-width="1.4" />
+                  <path d="M -26,41 L -30,50 L -21,49 Z" fill="#7c4a32" />
+                  <path d="M -4,2 Q 0,-3 4,2" fill="none" stroke="#3b231e" stroke-width="2" stroke-linecap="round" />
+                  <path d="M 10,2 Q 14,-3 18,2" fill="none" stroke="#3b231e" stroke-width="2" stroke-linecap="round" />
+                  <ellipse cx="2" cy="8" rx="5.5" ry="3" fill="#e87a7a" opacity="0.6" />
+                  <ellipse cx="16" cy="8" rx="5.5" ry="3" fill="#e87a7a" opacity="0.6" />
+                  <path d="M 3,12 Q 10,20 17,12 Z" fill="#d62828" stroke="#7a1c2e" stroke-width="1.3" />
+                  <path d="M 20,-13 C 8,-34 -20,-32 -31,-10 L -38,3 L -24,5 L -20,-7 L 20,-9 Z" fill="#c82333" stroke="#7a1c2e" stroke-width="1.6" stroke-linejoin="round" />
+                  <rect x="-23" y="-15" width="47" height="8.5" rx="4.2" fill="#fffaf3" stroke="#d4c5b9" stroke-width="1.4" />
+                  <circle cx="-39" cy="5" r="7" fill="#fffaf3" stroke="#d4c5b9" stroke-width="1.4" />
+                </g>
+              </g>
+
+              <path d="M 118,118 C 98,136 62,140 34,132" fill="none" stroke="#9c4638" stroke-width="16" stroke-linecap="round" />
+              <path d="M 118,118 C 98,136 62,140 34,132" fill="none" stroke="#5c2820" stroke-width="2" stroke-linecap="round" />
+              <ellipse cx="27" cy="130" rx="8" ry="6.5" fill="#ffdfc4" stroke="#7c4d3b" stroke-width="1.6" />
+
+              <text x="64" y="14" font-size="14" fill="#d62828">♥</text>
+              <text x="128" y="34" font-size="12" fill="#e91e63">♥</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="letterBodyDisplay" class="font-hand text-[22px] sm:text-[23px] leading-[1.46] text-[#2b141c] space-y-3.5 pt-1"></div>
+
+        <p id="letterSignatureDisplay" class="font-serifSub italic font-bold text-lg text-guindo text-right pt-2 border-t border-guindo/15">
+          Con mucho cariño, para ti ❤️
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. MODAL DE CONTRASEÑA PARA ENTRAR A PERSONALIZAR (🔒) -->
+  <div id="adminPasswordModal" onclick="if(event.target.id==='adminPasswordModal') closeAdminPasswordModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="animate-pop-in bg-[#2b0c18] text-white border-2 border-dorado/65 rounded-3xl max-w-[330px] w-full p-5 shadow-2xl text-center space-y-3.5">
+      <div class="mx-auto w-12 h-12 rounded-2xl bg-guindo/70 border border-dorado/50 flex items-center justify-center text-2xl shadow-inner">
+        🔒
+      </div>
+      <div>
+        <h3 class="font-serifTitle text-lg font-bold text-dorado">Acceso Privado</h3>
+        <p class="text-xs text-rosadoClaro/90 mt-0.5">Ingresa tu contraseña para editar el regalo</p>
+      </div>
+
+      <div class="relative">
+        <input
+          id="adminPasswordInput"
+          type="password"
+          placeholder="Escribe tu contraseña..."
+          onkeydown="if(event.key==='Enter') submitAdminPassword()"
+          class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-black/45 border border-white/25 focus:border-dorado focus:outline-none text-white text-sm text-center tracking-wider"
+        />
+        <button
+          type="button"
+          onclick="toggleAdminPasswordVisibility()"
+          aria-label="Mostrar u ocultar contraseña"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-rosadoClaro/80 hover:text-white px-1"
+        >
+          👁️
+        </button>
+      </div>
+
+      <p id="adminPasswordError" class="hidden text-[11px] font-semibold text-rose-300">
+        ❌ Contraseña incorrecta, intenta de nuevo
+      </p>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeAdminPasswordModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-rosadoClaro transition">
+          Cancelar
+        </button>
+        <button type="button" onclick="submitAdminPassword()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rojoNav to-guindo border border-dorado/70 text-white font-semibold text-xs shadow-lg transition">
+          Entrar 🔓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. PANEL LATERAL / MODAL DE PERSONALIZACIÓN (⚙️ - SE ABRE TOCANDO 5 VECES LA ESTRELLA ⭐) -->
+  <div id="customizerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#2b0c18] text-white border border-rosadoClaro/35 rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between bg-[#1e0710]">
+        <div>
+          <h3 class="font-serifTitle text-lg font-bold text-dorado">⚙️ Personalizar Regalo 3D</h3>
+          <p class="text-[11px] text-rosadoClaro/80">Edita tu carta, firma, canción o los 10 adornos navideños</p>
+        </div>
+        <button type="button" onclick="closeCustomizer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+        <!-- Título Principal, Subtítulo y Selector de Color -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 space-y-2.5">
+          <label class="block text-xs font-semibold text-dorado">✨ Título Principal y Colores</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-rosadoClaro mb-1">Título Principal</label>
+              <input id="cfgMainTitle" type="text" placeholder="Feliz Navidad" class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] text-rosadoClaro mb-1">Subtítulo</label>
+              <input id="cfgSubTitle" type="text" placeholder="Tu árbol ya amaneció" class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-rosadoClaro mb-1">Color de “Feliz Navidad”</label>
+            <select id="cfgTitleTheme" class="w-full px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/20 text-white text-xs">
+              <option value="red-green">❤️💚 Rojo y Verde Navideño</option>
+              <option value="green-red">💚❤️ Verde y Rojo Navideño</option>
+              <option value="white">🤍 Blanco Nevado</option>
+              <option value="gold">✨ Dorado Navideño</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Selección de Música desde tu Computador (Guardado Permanente en IndexedDB) -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-rosadoClaro/30 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-rosadoClaro">🎶 Música desde tu Computador (Se guarda para siempre)</label>
+            <p class="text-[11px] text-white/75 mt-0.5">Selecciona tus archivos <code>.mp3</code>, <code>.m4a</code> o <code>.wav</code>; quedan guardados permanentemente en este navegador (o carga automático <code>snowman.mp3</code> y <code>cancion.mp3</code> de la carpeta).</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-semibold text-dorado">1. Música de fondo (Ej: Snowman):</label>
+            <input id="cfgSnowmanLabel" type="text" placeholder="Nombre corto en el botón (Ej: Snowman)" class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            <input id="cfgSnowmanUrl" type="url" placeholder="Opcional: enlace directo .mp3 (viaja en el QR)" class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              <span id="savedSnowmanFileBadge" class="text-[11px] text-emerald-300 truncate">Sin archivo guardado</span>
+              <button type="button" onclick="clearSavedAudio('snowman')" class="text-[10px] text-rose-300 hover:text-rose-200 underline shrink-0">Quitar</button>
+            </div>
+            <input id="cfgLocalSnowmanFile" type="file" accept="audio/*" class="w-full text-[11px] text-rosadoClaro file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-guindo file:text-white cursor-pointer">
+          </div>
+
+          <div class="space-y-1.5 pt-2.5 border-t border-white/10">
+            <label class="block text-[10px] font-semibold text-dorado">2. Canción del menú (Tu Canción):</label>
+            <input id="cfgMenuSongUrl" type="url" placeholder="Opcional: enlace directo .mp3 (viaja en el QR)" class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              <span id="savedMenuFileBadge" class="text-[11px] text-emerald-300 truncate">Sin archivo guardado</span>
+              <button type="button" onclick="clearSavedAudio('menu')" class="text-[10px] text-rose-300 hover:text-rose-200 underline shrink-0">Quitar</button>
+            </div>
+            <input id="cfgCustomAudioFile" type="file" accept="audio/*" class="w-full text-[11px] text-rosadoClaro file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-guindo file:text-white cursor-pointer">
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <input id="cfgMenuSongTitle" type="text" placeholder="Título de la canción..." class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+              <input id="cfgMenuSongArtist" type="text" placeholder="Artista..." class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-white/5 border border-dorado/25 space-y-1.5 mt-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="lyricDetectionStatus" class="text-[10px] text-rosadoClaro leading-tight">
+                  ✨ Al elegir tu MP3 se detecta la canción y traduce la letra al español
+                </span>
+                <button type="button" onclick="manualDetectAndTranslateLyrics()" class="shrink-0 px-2.5 py-1 rounded-lg bg-guindo hover:bg-rojoNav border border-dorado/50 text-[10px] font-semibold text-white transition">
+                  🔍 Buscar y Traducir
+                </button>
+              </div>
+              <textarea id="cfgSyncedLyricsPreview" rows="3" placeholder="Aquí aparecerá la letra detectada y traducida al español (puedes editarla si deseas)..." class="w-full px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/15 text-white/90 text-[11px] leading-snug"></textarea>
+            </div>
+          </div>
+
+          <textarea id="cfgMenuSongReason" rows="2" placeholder="Dedicatoria de la canción..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs"></textarea>
+        </div>
+
+        <!-- Carta, Firma y Posición del Sobre junto a la Pareja -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-dorado">💌 Carta, Firma y Sobre junto a la Pareja</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-rosadoClaro mb-1">Texto del sobre</label>
+              <input id="cfgEnvelopeBtnText" type="text" placeholder="💌 Abrir carta ✨" class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] text-rosadoClaro mb-1">Lado del sobre (sin tapar)</label>
+              <select id="cfgEnvelopeSide" class="w-full px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/20 text-white text-xs">
+                <option value="left">⬅️ A la izquierda de la pareja</option>
+                <option value="right">➡️ A la derecha de la pareja</option>
+              </select>
+            </div>
+          </div>
+          <input id="cfgLetterHeading" type="text" placeholder="Título de la carta..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+          <textarea id="cfgLetterBody" rows="4" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs leading-relaxed"></textarea>
+          <input id="cfgLetterSignature" type="text" placeholder="Firma..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+        </div>
+
+        <!-- Dedicatorias de los 10 Adornos Navideños -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-dorado">🎄 Mensajes de los 10 Adornos Navideños</label>
+          <div id="cfgOrnamentsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Contraseña Privada del Editor -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-dorado/30 space-y-1.5">
+          <label for="cfgAdminPassword" class="block text-xs font-semibold text-dorado">🔐 Contraseña para abrir ⚙️ Personalizar</label>
+          <input id="cfgAdminPassword" type="text" placeholder="Ej: 2512" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/20 text-white text-xs">
+          <p class="text-[10px] text-white/65">Solo quien sepa esta clave podrá entrar a editar. (Si ocultas el botón ⚙️, toca 5 veces la estrella ⭐ para abrir el acceso).</p>
+        </div>
+
+        <!-- Modo Regalo -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/15">
+          <div>
+            <p class="text-xs font-semibold text-white">🎁 Ocultar botón ⚙️ (Modo Regalo)</p>
+            <p class="text-[11px] text-white/65">Oculto por defecto para que ella no vea la tuerca</p>
+          </div>
+          <input id="cfgGiftMode" type="checkbox" class="w-5 h-5 accent-rojoNav rounded cursor-pointer">
+        </div>
+
+        <!-- Copiar link y generar Código QR limpio con cuadros y líneas grandes -->
+        <div class="space-y-2.5">
+          <button type="button" onclick="copyShareableConfigLink()" class="w-full py-2.5 px-3 rounded-2xl bg-verdePino/80 hover:bg-verdePino border border-dorado/50 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <span>🔗 Copiar enlace final (para QR)</span>
+          </button>
+
+          <button type="button" onclick="generateAndShowQrInModal()" class="w-full py-2.5 px-3 rounded-2xl bg-dorado/20 hover:bg-dorado/30 border border-dorado text-dorado text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <span>📱 Generar Código QR aquí mismo</span>
+          </button>
+
+          <div id="qrPreviewCard" class="hidden p-4 rounded-2xl bg-cremaCarta text-guindo border-2 border-dorado flex flex-col items-center text-center space-y-2.5 shadow-xl">
+            <p class="text-xs font-bold tracking-wide uppercase">🎄 Tu Código QR Navideño</p>
+            <div id="qrCodeCanvasBox" class="p-3 bg-white rounded-xl border border-guindo/20 shadow-inner flex items-center justify-center"></div>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-guindo cursor-pointer select-none">
+              <input id="qrCleanShortToggle" type="checkbox" checked onchange="generateAndShowQrInModal()" class="w-4 h-4 accent-rojoNav rounded">
+              <span>Enlace corto normal (cuadros y líneas grandes)</span>
+            </label>
+            <p id="qrEncodedUrlPreview" class="text-[10px] text-guindo/70 break-all max-w-[240px] font-mono"></p>
+            <button type="button" onclick="downloadGeneratedQrPng()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rojoNav to-guindo text-white text-xs font-semibold shadow transition">
+              ⬇️ Descargar imagen QR (.png)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-white/15 bg-[#1e0710] flex gap-2">
+        <button type="button" onclick="resetDefaultConfig()" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-rosadoClaro">
+          Restaurar
+        </button>
+        <button type="button" onclick="saveAndApplyConfig()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rojoNav to-guindo border border-dorado/60 text-white font-semibold text-xs shadow-lg">
+          Guardar y Aplicar ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN PERSISTENTE Y ALMACENAMIENTO PERMANENTE DE AUDIO (INDEXEDDB)
+    // =========================================================================
+    const STORAGE_KEY = 'xmas_3d_local_audio_couple_v7';
+    const AUDIO_DB_NAME = 'Xmas3DPermanentAudioDB';
+    const AUDIO_STORE_NAME = 'audioFiles';
+
+    const ORNAMENT_DEFINITIONS = [
+      { type: 'bauble', color: 0xd62828, stripe: 0xffd166, icon: '🔴', title: 'Esfera Roja de Nuestra Historia' },
+      { type: 'candycane', color: 0xd62828, stripe: 0xfffafb, icon: '🍬', title: 'Bastón Dulce de Sonrisas' },
+      { type: 'bell', color: 0xffd166, stripe: 0xd62828, icon: '🔔', title: 'Campana Dorada de Alegría' },
+      { type: 'bauble', color: 0xf4acb7, stripe: 0x7a1c2e, icon: '🌸', title: 'Esfera Rosada de Ternura' },
+      { type: 'gift', color: 0x7a1c2e, stripe: 0x2b7a3d, icon: '🎁', title: 'Regalito Guindo con Cerezas' },
+      { type: 'bauble', color: 0xffd166, stripe: 0xd62828, icon: '✨', title: 'Esfera de Luz Navideña' },
+      { type: 'candycane', color: 0x2b7a3d, stripe: 0xfffafb, icon: '🍭', title: 'Caramelo de Buenos Deseos' },
+      { type: 'bell', color: 0xffd166, stripe: 0xf4acb7, icon: '🎶', title: 'Campanita de Nuestra Canción' },
+      { type: 'bauble', color: 0x7a1c2e, stripe: 0xf4acb7, icon: '❤️', title: 'Esfera Guindo del Corazón' },
+      { type: 'gift', color: 0x2b7a3d, stripe: 0xffd166, icon: '🎄', title: 'Sorpresa Especial de Navidad' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      mainTitle: 'Feliz Navidad',
+      subTitle: 'Tu árbol ya amaneció',
+      titleTheme: 'red-green',
+      snowmanLabel: 'Snowman',
+      snowmanUrl: '',
+      menuSongUrl: '',
+      menuSongTitle: 'Nuestra Canción Especial',
+      menuSongArtist: 'Para Ti ✨',
+      menuSongReason: 'De todos los regalos debajo de este árbol, lo único que realmente quiero esta Navidad eres tú. ❤️',
+      lyricsLines: [
+        { time: 0, orig: 'Every note of this song reminds me of you ❤️', es: 'Cada nota de esta canción me recuerda a ti ❤️' },
+        { time: 25, orig: 'Thank you for making every moment together special ✨', es: 'Gracias por hacer especial cada momento juntos ✨' },
+        { time: 55, orig: 'You are my favorite gift this Christmas 🎄', es: 'Eres mi regalo favorito en esta Navidad 🎄' }
+      ],
+      lyricDisplayMode: 'spanish',
+      lyricSyncOffset: 0,
+      envelopeBtnText: '💌 Abrir carta ✨',
+      envelopeSide: 'left',
+      letterHeading: 'Para ti, en esta Navidad',
+      letterBody:
+        'Hoy amaneció nevando y lo primero que pensé fue en ti. Quise regalarte este árbol que brilla con todo lo bueno que te deseo: salud, risas y momentos inolvidables juntos.\nGracias por ser mi canción favorita, mi abrazo seguro y la mejor parte de mis días.\nQue esta Navidad nos regale muchos más recuerdos lado a lado. ❤️',
+      letterSignature: 'Con mucho cariño, para ti ❤️',
+      ornaments: [
+        'Cada momento contigo brilla más que todas las luces de este árbol. ❤️',
+        'Eres la persona que endulza hasta los días más grises. 🍬✨',
+        'Que la alegría de esta Navidad te acompañe todo el año. 🔔',
+        'Gracias por cada abrazo, cada risa y cada detalle bonito. 🌸',
+        'Como nuestra cajita guindo hecha a mano, este cariño es único para ti. 🎁',
+        'Eres mi deseo favorito cumplido debajo del árbol. ✨',
+        'Deseo que todos tus sueños sigan haciéndose realidad. 🍭',
+        'Nuestra canción siempre me recuerda lo afortunado que soy de tenerte. 🎶',
+        'Mi corazón siempre tiene un lugar especial reservado para ti. ❤️',
+        '¡Feliz Navidad! Que nunca nos falten motivos para celebrar juntos. 🎄'
+      ],
+      adminPassword: '2512',
+      giftMode: true
+    };
+
+    let appConfig = loadConfig();
+    const SNOWMAN_CANDIDATES = ['snowman.mp3', 'Snowman.mp3', 'snowman.mp3.mp3', 'Snowman.mp3.mp3', 'snowman.m4a', 'fondo.mp3'];
+    const MENU_SONG_CANDIDATES = ['cancion.mp3', 'Cancion.mp3', 'canción.mp3', 'cancion.mp3.mp3', 'Cancion.mp3.mp3', 'cancion.m4a', 'loverboy.mp3', 'Loverboy.mp3'];
+    let snowmanCandidateIdx = 0;
+    let menuCandidateIdx = 0;
+    // Precarga inmediata desde la carpeta raíz o enlace directo guardado
+    let localSnowmanObjectUrl = appConfig.snowmanUrl || SNOWMAN_CANDIDATES[0];
+    let customAudioObjectUrl = appConfig.menuSongUrl || MENU_SONG_CANDIDATES[0];
+    let savedSnowmanMeta = null;
+    let savedMenuMeta = null;
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB no disponible'));
+          return;
+        }
+        const request = indexedDB.open(AUDIO_DB_NAME, 1);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveAudioFileToDB(slotKey, file) {
+      try {
+        const buffer = await file.arrayBuffer();
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          store.put(
+            {
+              name: file.name,
+              type: file.type || 'audio/mpeg',
+              size: file.size,
+              buffer
+            },
+            slotKey
+          );
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('Error al guardar audio en IndexedDB:', e);
+        return false;
+      }
+    }
+
+    async function loadAudioFileFromDB(slotKey) {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          const req = store.get(slotKey);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteAudioFileFromDB(slotKey) {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).delete(slotKey);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function updateAudioBadgesUI() {
+      const snowBadge = document.getElementById('savedSnowmanFileBadge');
+      const menuBadge = document.getElementById('savedMenuFileBadge');
+
+      if (snowBadge) {
+        if (savedSnowmanMeta && savedSnowmanMeta.name) {
+          snowBadge.textContent = `✅ ${savedSnowmanMeta.name} (${formatBytes(savedSnowmanMeta.size)})`;
+          snowBadge.className = 'text-[11px] text-emerald-300 truncate';
+        } else if (appConfig.snowmanUrl) {
+          snowBadge.textContent = '🔗 Enlace directo activo';
+          snowBadge.className = 'text-[11px] text-emerald-300 truncate';
+        } else if (localSnowmanObjectUrl) {
+          snowBadge.textContent = `📁 Usando ${localSnowmanObjectUrl} de la carpeta`;
+          snowBadge.className = 'text-[11px] text-dorado truncate';
+        } else {
+          snowBadge.textContent = '⚠️ Falta snowman.mp3 en la carpeta o enlace directo';
+          snowBadge.className = 'text-[11px] text-rose-300 truncate';
+        }
+      }
+
+      if (menuBadge) {
+        if (savedMenuMeta && savedMenuMeta.name) {
+          menuBadge.textContent = `✅ ${savedMenuMeta.name} (${formatBytes(savedMenuMeta.size)})`;
+          menuBadge.className = 'text-[11px] text-emerald-300 truncate';
+        } else if (appConfig.menuSongUrl) {
+          menuBadge.textContent = '🔗 Enlace directo activo';
+          menuBadge.className = 'text-[11px] text-emerald-300 truncate';
+        } else if (customAudioObjectUrl) {
+          menuBadge.textContent = `📁 Usando ${customAudioObjectUrl} de la carpeta`;
+          menuBadge.className = 'text-[11px] text-dorado truncate';
+        } else {
+          menuBadge.textContent = '⚠️ Falta cancion.mp3 en la carpeta o enlace directo';
+          menuBadge.className = 'text-[11px] text-rose-300 truncate';
+        }
+      }
+    }
+
+    async function clearSavedAudio(slotKey) {
+      await deleteAudioFileFromDB(slotKey);
+      if (slotKey === 'snowman') {
+        pauseSnowmanAudio(false);
+        if (localSnowmanObjectUrl && localSnowmanObjectUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(localSnowmanObjectUrl);
+        }
+        localSnowmanObjectUrl = '';
+        savedSnowmanMeta = null;
+        const el = document.getElementById('localSnowmanAudioEl');
+        if (el) el.removeAttribute('src');
+        const inp = document.getElementById('cfgLocalSnowmanFile');
+        if (inp) inp.value = '';
+      } else {
+        stopMenuSong();
+        if (customAudioObjectUrl && customAudioObjectUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(customAudioObjectUrl);
+        }
+        customAudioObjectUrl = '';
+        savedMenuMeta = null;
+        const el = document.getElementById('customMenuAudioEl');
+        if (el) el.removeAttribute('src');
+        const inp = document.getElementById('cfgCustomAudioFile');
+        if (inp) inp.value = '';
+      }
+      updateAudioBadgesUI();
+      showToast('🗑️ Audio eliminado');
+    }
+
+    function bindMenuAudioLifecycle(customEl) {
+      if (!customEl) return;
+      const updateDurationLabel = () => {
+        const totalEl = document.getElementById('menuSongTimeTotal');
+        if (totalEl && isFinite(customEl.duration) && customEl.duration > 0) {
+          totalEl.textContent = formatSeconds(customEl.duration);
+        }
+      };
+      if (customEl.readyState >= 1) {
+        updateDurationLabel();
+      }
+      customEl.onloadedmetadata = updateDurationLabel;
+      customEl.ontimeupdate = syncMenuProgressAndLyricsFromAudio;
+      customEl.onseeked = syncMenuProgressAndLyricsFromAudio;
+      customEl.onended = () => {
+        stopMenuSong();
+        if (!isSnowmanMutedByUser) startSnowmanAudio();
+      };
+      customEl.onerror = () => {
+        if (customAudioObjectUrl && customAudioObjectUrl.startsWith('blob:')) return;
+        if (appConfig.menuSongUrl && customAudioObjectUrl === appConfig.menuSongUrl) {
+          customAudioObjectUrl = MENU_SONG_CANDIDATES[0];
+          menuCandidateIdx = 0;
+          customEl.src = customAudioObjectUrl;
+          customEl.load();
+          return;
+        }
+        menuCandidateIdx += 1;
+        if (menuCandidateIdx < MENU_SONG_CANDIDATES.length) {
+          customAudioObjectUrl = MENU_SONG_CANDIDATES[menuCandidateIdx];
+          customEl.src = customAudioObjectUrl;
+          customEl.load();
+        } else {
+          customAudioObjectUrl = '';
+          updateAudioBadgesUI();
+        }
+      };
+    }
+
+    function bindSnowmanAudioLifecycle(localEl) {
+      if (!localEl) return;
+      localEl.onerror = () => {
+        if (localSnowmanObjectUrl && localSnowmanObjectUrl.startsWith('blob:')) return;
+        if (appConfig.snowmanUrl && localSnowmanObjectUrl === appConfig.snowmanUrl) {
+          localSnowmanObjectUrl = SNOWMAN_CANDIDATES[0];
+          snowmanCandidateIdx = 0;
+          localEl.src = localSnowmanObjectUrl;
+          localEl.load();
+          return;
+        }
+        snowmanCandidateIdx += 1;
+        if (snowmanCandidateIdx < SNOWMAN_CANDIDATES.length) {
+          localSnowmanObjectUrl = SNOWMAN_CANDIDATES[snowmanCandidateIdx];
+          localEl.src = localSnowmanObjectUrl;
+          localEl.load();
+        } else {
+          localSnowmanObjectUrl = '';
+          updateSnowmanAudioUI(false);
+          updateAudioBadgesUI();
+        }
+      };
+    }
+
+    async function restoreSavedAudioFromIndexedDB() {
+      const localEl = document.getElementById('localSnowmanAudioEl');
+      const customEl = document.getElementById('customMenuAudioEl');
+
+      if (localEl && appConfig.snowmanUrl) {
+        localSnowmanObjectUrl = appConfig.snowmanUrl;
+        localEl.src = localSnowmanObjectUrl;
+      }
+      if (customEl && appConfig.menuSongUrl) {
+        customAudioObjectUrl = appConfig.menuSongUrl;
+        customEl.src = customAudioObjectUrl;
+      }
+
+      bindSnowmanAudioLifecycle(localEl);
+      bindMenuAudioLifecycle(customEl);
+
+      // Si el usuario guardó archivos personalizados en IndexedDB, sobrescriben la ruta por defecto
+      const snowRec = await loadAudioFileFromDB('snowman');
+      if (snowRec && snowRec.buffer) {
+        const blob = new Blob([snowRec.buffer], { type: snowRec.type || 'audio/mpeg' });
+        if (localSnowmanObjectUrl && localSnowmanObjectUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(localSnowmanObjectUrl);
+        }
+        localSnowmanObjectUrl = URL.createObjectURL(blob);
+        savedSnowmanMeta = { name: snowRec.name, size: snowRec.size };
+        if (localEl) {
+          localEl.src = localSnowmanObjectUrl;
+          localEl.load();
+        }
+      }
+
+      const menuRec = await loadAudioFileFromDB('menu');
+      if (menuRec && menuRec.buffer) {
+        const blob = new Blob([menuRec.buffer], { type: menuRec.type || 'audio/mpeg' });
+        if (customAudioObjectUrl && customAudioObjectUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(customAudioObjectUrl);
+        }
+        customAudioObjectUrl = URL.createObjectURL(blob);
+        savedMenuMeta = { name: menuRec.name, size: menuRec.size };
+        if (customEl) {
+          customEl.src = customAudioObjectUrl;
+          customEl.load();
+        }
+
+        if (appConfig.menuSongTitle === DEFAULT_CONFIG.menuSongTitle) {
+          const virtualFile = new File([blob], menuRec.name || 'cancion.mp3', {
+            type: menuRec.type || 'audio/mpeg'
+          });
+          const dur = await getAudioFileDurationSec(virtualFile);
+          const detected = await detectSongMetadataFromFile(virtualFile);
+          if (detected.title && detected.title !== 'Canción Especial') {
+            appConfig.menuSongTitle = detected.title;
+            appConfig.menuSongArtist = detected.artist || 'Para Ti ✨';
+            applyConfigToUI();
+            await autoDetectAndTranslateSong(detected.title, detected.artist, dur);
+          }
+        }
+      } else if (appConfig.menuSongTitle === DEFAULT_CONFIG.menuSongTitle && customAudioObjectUrl) {
+        await autoDetectHostedMenuSong();
+      }
+
+      updateAudioBadgesUI();
+    }
+
+    async function autoDetectHostedMenuSong() {
+      if (!customAudioObjectUrl || customAudioObjectUrl.startsWith('blob:')) return;
+      try {
+        const resp = await fetch(customAudioObjectUrl);
+        if (!resp.ok) return;
+        const blob = await resp.blob();
+        if (!blob || blob.size < 2048) return;
+
+        const fileObj = new File([blob], customAudioObjectUrl.split('/').pop() || 'cancion.mp3', {
+          type: blob.type || 'audio/mpeg'
+        });
+        const dur = await getAudioFileDurationSec(fileObj);
+        const detected = await detectSongMetadataFromFile(fileObj);
+        const genericNames = ['cancion', 'canción', 'canción especial', 'cancion especial', 'audio', 'musica', 'música'];
+        const isGeneric = genericNames.includes((detected.title || '').toLowerCase().trim());
+
+        if (detected.title && !isGeneric) {
+          appConfig.menuSongTitle = detected.title;
+          appConfig.menuSongArtist = detected.artist || 'Para Ti ✨';
+          applyConfigToUI();
+          await autoDetectAndTranslateSong(detected.title, detected.artist, dur);
+        }
+      } catch (e) {
+        console.warn('No se pudo analizar el audio alojado:', e);
+      }
+    }
+
+    function encodeConfigToHash(cfg) {
+      try {
+        const json = JSON.stringify(cfg);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach((b) => {
+          bin += String.fromCharCode(b);
+        });
+        return btoa(bin);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeConfigFromHash(b64) {
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const isGiftParam = params.get('regalo') === '1' || params.get('gift') === '1';
+      let merged = {
+        ...DEFAULT_CONFIG,
+        ornaments: [...DEFAULT_CONFIG.ornaments],
+        lyricsLines: DEFAULT_CONFIG.lyricsLines.map((l) => ({ ...l }))
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.menuSongTitle === 'All I Want for Christmas Is You') {
+            delete parsed.menuSongTitle;
+            delete parsed.menuSongArtist;
+            delete parsed.lyricsLines;
+          }
+          merged = {
+            ...merged,
+            ...parsed,
+            ornaments: Array.isArray(parsed.ornaments) ? parsed.ornaments : merged.ornaments,
+            lyricsLines: Array.isArray(parsed.lyricsLines) && parsed.lyricsLines.length ? parsed.lyricsLines : merged.lyricsLines
+          };
+        }
+      } catch (e) {}
+
+      const hash = window.location.hash || '';
+      const cfgMatch = hash.match(/cfg=([A-Za-z0-9+/=]+)/);
+      if (cfgMatch && cfgMatch[1]) {
+        const fromHash = decodeConfigFromHash(cfgMatch[1]);
+        if (fromHash && typeof fromHash === 'object') {
+          const shortMap = {
+            t: 'mainTitle',
+            st: 'subTitle',
+            th: 'titleTheme',
+            sl: 'snowmanLabel',
+            su: 'snowmanUrl',
+            mu: 'menuSongUrl',
+            mt: 'menuSongTitle',
+            ma: 'menuSongArtist',
+            mr: 'menuSongReason',
+            eb: 'envelopeBtnText',
+            es: 'envelopeSide',
+            lh: 'letterHeading',
+            lb: 'letterBody',
+            ls: 'letterSignature'
+          };
+          Object.keys(shortMap).forEach((k) => {
+            if (fromHash[k] !== undefined) {
+              fromHash[shortMap[k]] = fromHash[k];
+              delete fromHash[k];
+            }
+          });
+          if (fromHash.o && typeof fromHash.o === 'object') {
+            const nextOrns = [...merged.ornaments];
+            Object.keys(fromHash.o).forEach((idxKey) => {
+              const idx = parseInt(idxKey, 10);
+              if (!isNaN(idx) && idx >= 0 && idx < 10) {
+                nextOrns[idx] = fromHash.o[idxKey];
+              }
+            });
+            fromHash.ornaments = nextOrns;
+            delete fromHash.o;
+          }
+          let unpackedLyrics = Array.isArray(fromHash.lyricsLines) ? fromHash.lyricsLines : merged.lyricsLines;
+          if (Array.isArray(fromHash.l) && fromHash.l.length > 0) {
+            unpackedLyrics = fromHash.l.map((tuple) => ({
+              time: typeof tuple[0] === 'number' ? tuple[0] : -1,
+              orig: tuple[1] || '',
+              es: tuple[2] || tuple[1] || ''
+            }));
+          }
+          delete fromHash.l;
+          merged = {
+            ...merged,
+            ...fromHash,
+            ornaments: Array.isArray(fromHash.ornaments) ? fromHash.ornaments : merged.ornaments,
+            lyricsLines: unpackedLyrics
+          };
+        }
+      }
+
+      if (isGiftParam) merged.giftMode = true;
+      return merged;
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(banner._hideTimer);
+      banner._hideTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 2. DETECCIÓN DE METADATOS, SINCRONIZACIÓN DE LETRA Y TRADUCCIÓN AL ESPAÑOL
+    // =========================================================================
+    let activeLyricsDetectionPromise = null;
+    let lastRenderedLyricIdx = -1;
+    let lyricsTextareaManuallyEdited = false;
+
+    function getAudioFileDurationSec(file) {
+      return new Promise((resolve) => {
+        if (!file) {
+          resolve(0);
+          return;
+        }
+        const tempUrl = URL.createObjectURL(file);
+        const tempAudio = new Audio();
+        tempAudio.preload = 'metadata';
+        tempAudio.onloadedmetadata = () => {
+          const d = isFinite(tempAudio.duration) ? tempAudio.duration : 0;
+          URL.revokeObjectURL(tempUrl);
+          resolve(d);
+        };
+        tempAudio.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          resolve(0);
+        };
+        tempAudio.src = tempUrl;
+      });
+    }
+
+    function decodeId3FrameText(frameData) {
+      if (!frameData || frameData.length < 2) return '';
+      const encoding = frameData[0];
+      const payload = frameData.slice(1);
+      try {
+        if (encoding === 0) {
+          return new TextDecoder('iso-8859-1').decode(payload).replace(/\0+$/, '').trim();
+        }
+        if (encoding === 1) {
+          if (payload.length >= 2 && payload[0] === 0xfe && payload[1] === 0xff) {
+            return new TextDecoder('utf-16be').decode(payload.slice(2)).replace(/\0+$/, '').trim();
+          }
+          const start = payload.length >= 2 && payload[0] === 0xff && payload[1] === 0xfe ? 2 : 0;
+          return new TextDecoder('utf-16le').decode(payload.slice(start)).replace(/\0+$/, '').trim();
+        }
+        if (encoding === 2) {
+          return new TextDecoder('utf-16be').decode(payload).replace(/\0+$/, '').trim();
+        }
+        return new TextDecoder('utf-8').decode(payload).replace(/\0+$/, '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function extractEmbeddedAudioTags(file) {
+      const result = { title: '', artist: '' };
+      if (!file || typeof file.slice !== 'function') return result;
+
+      try {
+        const headBuf = await file.slice(0, Math.min(file.size, 393216)).arrayBuffer();
+        const bytes = new Uint8Array(headBuf);
+
+        if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+          const version = bytes[3];
+          const tagSize =
+            ((bytes[6] & 0x7f) << 21) |
+            ((bytes[7] & 0x7f) << 14) |
+            ((bytes[8] & 0x7f) << 7) |
+            (bytes[9] & 0x7f);
+          const limit = Math.min(bytes.length, 10 + tagSize);
+          let pos = 10;
+
+          while (pos + 10 <= limit) {
+            const frameId = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+            if (!/^[A-Z0-9]{4}$/.test(frameId)) break;
+
+            const frameSize =
+              version === 4
+                ? ((bytes[pos + 4] & 0x7f) << 21) |
+                  ((bytes[pos + 5] & 0x7f) << 14) |
+                  ((bytes[pos + 6] & 0x7f) << 7) |
+                  (bytes[pos + 7] & 0x7f)
+                : (bytes[pos + 4] << 24) |
+                  (bytes[pos + 5] << 16) |
+                  (bytes[pos + 6] << 8) |
+                  bytes[pos + 7];
+
+            if (frameSize <= 0 || pos + 10 + frameSize > limit) break;
+
+            if (frameId === 'TIT2' || frameId === 'TPE1') {
+              const textVal = decodeId3FrameText(bytes.slice(pos + 10, pos + 10 + frameSize));
+              if (frameId === 'TIT2' && textVal) result.title = textVal;
+              if (frameId === 'TPE1' && textVal) result.artist = textVal;
+            }
+            pos += 10 + frameSize;
+          }
+        }
+
+        const parseMp4AtomsFromBytes = (bufBytes) => {
+          const utf8Dec = new TextDecoder('utf-8');
+          for (let i = 0; i + 24 < bufBytes.length; i++) {
+            if (bufBytes[i] === 0xa9) {
+              const atomName = String.fromCharCode(bufBytes[i + 1], bufBytes[i + 2], bufBytes[i + 3]);
+              if (atomName === 'nam' || atomName === 'ART') {
+                for (let j = i + 4; j + 16 < Math.min(bufBytes.length, i + 40); j++) {
+                  if (
+                    bufBytes[j + 4] === 0x64 &&
+                    bufBytes[j + 5] === 0x61 &&
+                    bufBytes[j + 6] === 0x74 &&
+                    bufBytes[j + 7] === 0x61
+                  ) {
+                    const dataAtomSize =
+                      (bufBytes[j] << 24) |
+                      (bufBytes[j + 1] << 16) |
+                      (bufBytes[j + 2] << 8) |
+                      (bufBytes[j + 3]);
+                    const textLen = dataAtomSize - 16;
+                    if (textLen > 0 && textLen < 220 && j + 16 + textLen <= bufBytes.length) {
+                      const val = utf8Dec.decode(bufBytes.slice(j + 16, j + 16 + textLen)).replace(/\0+$/, '').trim();
+                      if (atomName === 'nam' && val && !result.title) result.title = val;
+                      if (atomName === 'ART' && val && !result.artist) result.artist = val;
+                    }
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        };
+
+        if (!result.title || !result.artist) {
+          parseMp4AtomsFromBytes(bytes);
+        }
+
+        if ((!result.title || !result.artist) && file.size >= 128) {
+          const tailStart = Math.max(0, file.size - 196608);
+          const tailBuf = await file.slice(tailStart, file.size).arrayBuffer();
+          const tail = new Uint8Array(tailBuf);
+          parseMp4AtomsFromBytes(tail);
+
+          const v1Offset = tail.length - 128;
+          if (v1Offset >= 0 && tail[v1Offset] === 0x54 && tail[v1Offset + 1] === 0x41 && tail[v1Offset + 2] === 0x47) {
+            const dec = new TextDecoder('iso-8859-1');
+            const v1Title = dec.decode(tail.slice(v1Offset + 3, v1Offset + 33)).replace(/\0+$/, '').trim();
+            const v1Artist = dec.decode(tail.slice(v1Offset + 33, v1Offset + 63)).replace(/\0+$/, '').trim();
+            if (!result.title && v1Title) result.title = v1Title;
+            if (!result.artist && v1Artist) result.artist = v1Artist;
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudieron leer etiquetas del audio:', e);
+      }
+
+      return result;
+    }
+
+    function parseSongInfoFromFilename(filename) {
+      let clean = (filename || '')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/^(y2mate\.(com|is|nu)|yt1s\.com|yt5s\.com|ssyoutube|savefrom\.net|snaptube|spotidownloader\.com|spotifydown\.com|mp3juices|x2download\.app|flvto|2conv|cobalt\.tools|tikmate|musicallydown)[\s._-]+/i, '')
+        .replace(/^\d{1,3}[\s._-]+/, '')
+        .replace(/[\(\[\{].*?[\)\]\}]/g, ' ')
+        .replace(/\b(official\s*video|official\s*audio|official\s*music\s*video|lyric\s*video|audio|lyrics|letra|traducida|traducido|al\s*español|sub\s*español|espanol|hd|4k|hq|320kbps|128kbps|video\s*oficial)\b/gi, ' ')
+        .replace(/_/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      let artist = '';
+      let title = clean;
+
+      const segments = clean.split(/\s+[-–—|]\s+/).map((s) => s.trim()).filter(Boolean);
+      if (segments.length >= 2) {
+        artist = segments[0];
+        title = segments[1];
+      }
+
+      return { title: title || 'Canción Especial', artist: artist || '' };
+    }
+
+    async function detectSongMetadataFromFile(file) {
+      const fromFile = parseSongInfoFromFilename(file.name);
+      const fromTags = await extractEmbeddedAudioTags(file);
+
+      let title = (fromTags.title || fromFile.title || 'Canción Especial')
+        .replace(/[\(\[\{].*?[\)\]\}]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      let artist = (fromTags.artist || fromFile.artist || '').trim();
+
+      if (!artist && title.includes(' - ')) {
+        const parts = title.split(' - ');
+        artist = parts[0].trim();
+        title = parts.slice(1).join(' - ').trim();
+      }
+
+      return {
+        title: title || 'Canción Especial',
+        artist
+      };
+    }
+
+    function parseLrcTimestamps(lrcText) {
+      const lines = (lrcText || '').split(/\r?\n/);
+      const result = [];
+      const tagRegex = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+      lines.forEach((rawLine) => {
+        const matches = [...rawLine.matchAll(tagRegex)];
+        const lyric = rawLine.replace(tagRegex, '').trim();
+        if (!lyric) return;
+
+        if (matches.length > 0) {
+          matches.forEach((m) => {
+            const mins = parseInt(m[1], 10);
+            const secs = parseInt(m[2], 10);
+            const fracStr = m[3] || '0';
+            const frac = parseInt(fracStr, 10) / Math.pow(10, fracStr.length);
+            result.push({
+              time: mins * 60 + secs + frac,
+              orig: lyric,
+              es: ''
+            });
+          });
+        }
+      });
+
+      result.sort((a, b) => a.time - b.time);
+      return result;
+    }
+
+    function isLikelySpanish(text) {
+      return /[áéíóúñ¿¡]|\b(que|para|como|eres|amor|navidad|siempre|contigo|corazón|quiero|cuando|donde|todo|nada|por|con|sin|pero|más|esta|este)\b/i.test(
+        text || ''
+      );
+    }
+
+    async function translateLinesToSpanish(linesObjArray) {
+      if (!linesObjArray || !linesObjArray.length) return linesObjArray;
+
+      const fullSample = linesObjArray.slice(0, 14).map((l) => l.orig).join(' ');
+      if (isLikelySpanish(fullSample)) {
+        return linesObjArray.map((l) => ({ ...l, es: l.orig }));
+      }
+
+      const chunkSize = 10;
+      const translatedLines = [...linesObjArray];
+
+      for (let start = 0; start < translatedLines.length; start += chunkSize) {
+        const chunk = translatedLines.slice(start, start + chunkSize);
+        const joinedText = chunk.map((item) => item.orig).join('\n');
+        let chunkTranslated = false;
+
+        try {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q=${encodeURIComponent(joinedText)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && Array.isArray(data[0])) {
+              const combinedEs = data[0].map((seg) => (seg && seg[0] ? seg[0] : '')).join('');
+              const splitEs = combinedEs
+                .split('\n')
+                .map((s) => s.trim())
+                .filter((_, i, arr) => i < chunk.length || arr.length === chunk.length);
+              if (splitEs.length === chunk.length && splitEs.every((s) => s.length > 0)) {
+                chunk.forEach((item, idx) => {
+                  translatedLines[start + idx] = {
+                    ...item,
+                    es: splitEs[idx]
+                  };
+                });
+                chunkTranslated = true;
+              }
+            }
+          }
+        } catch (err) {}
+
+        if (!chunkTranslated) {
+          for (let idx = 0; idx < chunk.length; idx++) {
+            const item = chunk[idx];
+            let lineEs = '';
+            try {
+              const singleUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q=${encodeURIComponent(item.orig)}`;
+              const sRes = await fetch(singleUrl);
+              if (sRes.ok) {
+                const sData = await sRes.json();
+                if (Array.isArray(sData) && Array.isArray(sData[0])) {
+                  lineEs = sData[0].map((seg) => (seg && seg[0] ? seg[0] : '')).join('').trim();
+                }
+              }
+            } catch (e) {}
+
+            if (!lineEs) {
+              try {
+                const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(item.orig)}&langpair=en|es`;
+                const mmRes = await fetch(mmUrl);
+                if (mmRes.ok) {
+                  const mmData = await mmRes.json();
+                  const trText = mmData && mmData.responseData && mmData.responseData.translatedText;
+                  if (trText) lineEs = trText.trim();
+                }
+              } catch (e) {}
+            }
+
+            translatedLines[start + idx] = { ...item, es: lineEs || item.orig };
+          }
+        }
+      }
+
+      return translatedLines;
+    }
+
+    async function fetchLyricsCandidatesFromLrclib(title, artist, targetDurationSec = 0) {
+      const queries = [];
+      const cleanTitle = (title || '').trim();
+      const cleanArtist = (artist || '').replace(/•.*$/, '').replace(/Para Ti\s*✨?/gi, '').trim();
+
+      if (cleanArtist && cleanTitle) {
+        queries.push(`https://lrclib.net/api/search?track_name=${encodeURIComponent(cleanTitle)}&artist_name=${encodeURIComponent(cleanArtist)}`);
+        queries.push(`https://lrclib.net/api/search?q=${encodeURIComponent(`${cleanArtist} ${cleanTitle}`)}`);
+        queries.push(`https://lrclib.net/api/search?q=${encodeURIComponent(`${cleanTitle} ${cleanArtist}`)}`);
+      }
+      if (cleanTitle) {
+        queries.push(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanTitle)}`);
+      }
+
+      for (const url of queries) {
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) continue;
+          const candidates = await resp.json();
+          if (Array.isArray(candidates) && candidates.length > 0) {
+            if (targetDurationSec > 0) {
+              candidates.sort((a, b) => {
+                const aScore = (a.syncedLyrics ? 0 : 1000) + Math.abs((a.duration || targetDurationSec) - targetDurationSec);
+                const bScore = (b.syncedLyrics ? 0 : 1000) + Math.abs((b.duration || targetDurationSec) - targetDurationSec);
+                return aScore - bScore;
+              });
+            }
+            return candidates;
+          }
+        } catch (e) {}
+      }
+
+      if (cleanArtist && cleanTitle) {
+        try {
+          const ovhResp = await fetch(
+            `https://api.lyrics.ovh/v1/${encodeURIComponent(cleanArtist)}/${encodeURIComponent(cleanTitle)}`
+          );
+          if (ovhResp.ok) {
+            const ovhData = await ovhResp.json();
+            if (ovhData && ovhData.lyrics) {
+              return [
+                {
+                  trackName: cleanTitle,
+                  artistName: cleanArtist,
+                  plainLyrics: ovhData.lyrics
+                }
+              ];
+            }
+          }
+        } catch (e) {}
+      }
+
+      return [];
+    }
+
+    async function autoDetectAndTranslateSong(title, artist, explicitDurationSec = 0) {
+      const task = (async () => {
+        const statusEl = document.getElementById('lyricDetectionStatus');
+        if (statusEl) {
+          statusEl.textContent = `⏳ Detectando "${title}" y sincronizando letra en español...`;
+        }
+
+        const customEl = document.getElementById('customMenuAudioEl');
+        const audioDur =
+          explicitDurationSec > 0
+            ? explicitDurationSec
+            : customEl && isFinite(customEl.duration)
+            ? customEl.duration
+            : 0;
+        const cleanArtist = (artist || '').replace(/Para Ti\s*✨?/gi, '').trim();
+        const lowerQuery = `${cleanArtist} ${title}`.toLowerCase();
+
+        const candidates = await fetchLyricsCandidatesFromLrclib(title, cleanArtist, audioDur);
+        if (candidates.length > 0) {
+          const best = candidates.find((c) => c.syncedLyrics) || candidates[0];
+          if (best) {
+            if (best.trackName) {
+              appConfig.menuSongTitle = best.trackName;
+              const tInp = document.getElementById('cfgMenuSongTitle');
+              if (tInp) tInp.value = best.trackName;
+            }
+            if (best.artistName) {
+              appConfig.menuSongArtist = best.artistName;
+              const aInp = document.getElementById('cfgMenuSongArtist');
+              if (aInp) aInp.value = best.artistName;
+            }
+
+            let parsedLines = [];
+            if (best.syncedLyrics) {
+              parsedLines = parseLrcTimestamps(best.syncedLyrics);
+              if (audioDur > 0 && best.duration && audioDur - best.duration > 6 && audioDur - best.duration < 95) {
+                const autoIntroOffset = Math.round((audioDur - best.duration) * 0.5 * 2) / 2;
+                appConfig.lyricSyncOffset = autoIntroOffset;
+              } else {
+                appConfig.lyricSyncOffset = 0;
+              }
+            } else if (best.plainLyrics) {
+              const rawLines = best.plainLyrics
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean)
+                .slice(0, 50);
+              parsedLines = rawLines.map((line, i) => ({
+                time: -1,
+                orderIdx: i,
+                orig: line,
+                es: ''
+              }));
+              appConfig.lyricSyncOffset = 0;
+            }
+
+            if (parsedLines.length > 0) {
+              const withSpanish = await translateLinesToSpanish(parsedLines);
+              appConfig.lyricsLines = withSpanish;
+              appConfig.lyricDisplayMode = 'spanish';
+              lyricsTextareaManuallyEdited = false;
+              lastRenderedLyricIdx = -1;
+              populateLyricsPreviewTextarea(withSpanish);
+              saveConfigToStorage();
+              applyConfigToUI();
+              if (statusEl) {
+                statusEl.textContent = `✅ Sincronizada: ${appConfig.menuSongTitle} (${withSpanish.length} líneas)`;
+              }
+              showToast(`🎶 Sincronizada: ${appConfig.menuSongTitle}`);
+              return;
+            }
+          }
+        }
+
+        if (lowerQuery.includes('loverboy')) {
+          const loverboyBuiltIn = [
+            { time: 14, orig: "Yeah, you can call me loverboy", es: "Sí, puedes llamarme chico enamorado" },
+            { time: 18, orig: "Baby, I'm your loverboy", es: "Nena, soy tu chico enamorado" },
+            { time: 22, orig: "Tell me what you wanna do", es: "Dime qué es lo que quieres hacer" },
+            { time: 26, orig: "I got all my eyes on you", es: "Tengo toda mi mirada puesta en ti" },
+            { time: 30, orig: "We'll be the talk of all the town", es: "Seremos de lo que habla toda la ciudad" },
+            { time: 34, orig: "Now everybody wants to be like us", es: "Ahora todos quieren ser como nosotros" },
+            { time: 38, orig: "They're getting jealous, feel it now", es: "Se están poniendo celosos, siéntelo ahora" },
+            { time: 43, orig: "Baby, you're the only one I trust ❤️", es: "Nena, eres la única en quien confío ❤️" }
+          ];
+          appConfig.menuSongTitle = 'Loverboy';
+          appConfig.menuSongArtist = 'A-Wall';
+          appConfig.lyricsLines = loverboyBuiltIn;
+          appConfig.lyricDisplayMode = 'spanish';
+          appConfig.lyricSyncOffset = 0;
+          lyricsTextareaManuallyEdited = false;
+          lastRenderedLyricIdx = -1;
+          populateLyricsPreviewTextarea(loverboyBuiltIn);
+          saveConfigToStorage();
+          applyConfigToUI();
+          if (statusEl) statusEl.textContent = '✅ Letra sincronizada y traducida: Loverboy (A-Wall)';
+          showToast('🎶 Letra traducida al español: Loverboy');
+          return;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = '⚠️ No se halló letra automática; puedes escribirla abajo.';
+        }
+      })();
+
+      activeLyricsDetectionPromise = task;
+      try {
+        await task;
+      } finally {
+        activeLyricsDetectionPromise = null;
+      }
+    }
+
+    async function manualDetectAndTranslateLyrics() {
+      const titleInput = document.getElementById('cfgMenuSongTitle');
+      const artistInput = document.getElementById('cfgMenuSongArtist');
+      const title = (titleInput && titleInput.value.trim()) || appConfig.menuSongTitle;
+      const artist = (artistInput && artistInput.value.trim()) || appConfig.menuSongArtist;
+      await autoDetectAndTranslateSong(title, artist);
+    }
+
+    function populateLyricsPreviewTextarea(lines) {
+      const box = document.getElementById('cfgSyncedLyricsPreview');
+      if (!box || !Array.isArray(lines)) return;
+      box.value = lines
+        .map((l) => {
+          const ts = typeof l.time === 'number' && l.time >= 0 ? `[${formatSeconds(l.time)}] ` : '';
+          return `${ts}${l.es || l.orig}`;
+        })
+        .join('\n');
+    }
+
+    function parseLyricsPreviewTextarea(rawText) {
+      const rows = (rawText || '')
+        .split(/\r?\n/)
+        .map((r) => r.trim())
+        .filter(Boolean);
+      if (!rows.length) return DEFAULT_CONFIG.lyricsLines;
+
+      return rows.map((row) => {
+        const match = row.match(/^\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]\s*(.+)$/);
+        if (match) {
+          const mins = parseInt(match[1], 10);
+          const secs = parseInt(match[2], 10);
+          const fracStr = match[3] || '0';
+          const frac = parseInt(fracStr, 10) / Math.pow(10, fracStr.length);
+          const text = match[4].trim();
+          return { time: mins * 60 + secs + frac, orig: text, es: text };
+        }
+        return { time: -1, orig: row, es: row };
+      });
+    }
+
+    function toggleLyricTranslationMode() {
+      appConfig.lyricDisplayMode = appConfig.lyricDisplayMode === 'original' ? 'spanish' : 'original';
+      saveConfigToStorage();
+      updateLyricTranslationModeUI();
+      lastRenderedLyricIdx = -1;
+
+      const customEl = document.getElementById('customMenuAudioEl');
+      const currSec = customEl && isFinite(customEl.currentTime) ? customEl.currentTime : 0;
+      const durSec = customEl && isFinite(customEl.duration) ? customEl.duration : 1;
+      renderCurrentLyricLine(currSec, durSec);
+    }
+
+    function updateLyricTranslationModeUI() {
+      const btn = document.getElementById('toggleTranslationModeBtn');
+      const mode = appConfig.lyricDisplayMode === 'original' ? 'original' : 'spanish';
+      if (btn) {
+        btn.textContent = mode === 'original' ? '🇬🇧 Inglés / Orig.' : '🇪🇸 Español';
+      }
+    }
+
+    function nudgeLyricSync(deltaSec) {
+      const curr = typeof appConfig.lyricSyncOffset === 'number' ? appConfig.lyricSyncOffset : 0;
+      const next = Math.round((curr + deltaSec) * 10) / 10;
+      appConfig.lyricSyncOffset = Math.max(-60, Math.min(60, next));
+      saveConfigToStorage();
+      updateLyricSyncOffsetBadge();
+      lastRenderedLyricIdx = -1;
+
+      const customEl = document.getElementById('customMenuAudioEl');
+      const currSec = customEl && isFinite(customEl.currentTime) ? customEl.currentTime : 0;
+      const durSec = customEl && isFinite(customEl.duration) ? customEl.duration : 1;
+      renderCurrentLyricLine(currSec, durSec);
+    }
+
+    function updateLyricSyncOffsetBadge() {
+      const badge = document.getElementById('lyricSyncOffsetBadge');
+      if (!badge) return;
+      const val = typeof appConfig.lyricSyncOffset === 'number' ? appConfig.lyricSyncOffset : 0;
+      badge.textContent = `${val > 0 ? '+' : ''}${val.toFixed(1)}s`;
+    }
+
+    function renderCurrentLyricLine(currentSec, durationSec) {
+      const singleEl = document.getElementById('menuSingleLyricDisplay');
+      const prevEl = document.getElementById('menuPrevLyricDisplay');
+      const nextEl = document.getElementById('menuNextLyricDisplay');
+      if (!singleEl) return;
+
+      const lines =
+        Array.isArray(appConfig.lyricsLines) && appConfig.lyricsLines.length > 0
+          ? appConfig.lyricsLines
+          : DEFAULT_CONFIG.lyricsLines;
+
+      const offset = typeof appConfig.lyricSyncOffset === 'number' ? appConfig.lyricSyncOffset : 0;
+      const adjustedSec = Math.max(0, currentSec - offset);
+
+      let activeIdx = 0;
+      const hasTimestamps = lines.some((l) => typeof l.time === 'number' && l.time >= 0);
+
+      if (hasTimestamps) {
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].time >= 0 && adjustedSec + 0.12 >= lines[i].time) {
+            activeIdx = i;
+          }
+        }
+      } else if (durationSec > 0) {
+        const ratio = Math.min(0.999, Math.max(0, adjustedSec / durationSec));
+        activeIdx = Math.floor(ratio * lines.length);
+      }
+
+      const mode = appConfig.lyricDisplayMode === 'original' ? 'original' : 'spanish';
+      const getText = (lineObj) => {
+        if (!lineObj) return '';
+        return mode === 'original' ? lineObj.orig : lineObj.es || lineObj.orig;
+      };
+
+      const prevText = activeIdx > 0 ? getText(lines[activeIdx - 1]) : '';
+      const currText = getText(lines[activeIdx]) || '';
+      const nextText = activeIdx < lines.length - 1 ? getText(lines[activeIdx + 1]) : '';
+
+      if (prevEl) prevEl.textContent = prevText || '♪';
+      if (nextEl) nextEl.textContent = nextText || '♪';
+
+      if (lastRenderedLyricIdx !== activeIdx || singleEl.textContent !== `“${currText}”`) {
+        lastRenderedLyricIdx = activeIdx;
+        singleEl.textContent = `“${currText}”`;
+        singleEl.classList.remove('lyric-active-pop');
+        void singleEl.offsetWidth;
+        singleEl.classList.add('lyric-active-pop');
+      }
+    }
+
+    // =========================================================================
+    // 3. REPRODUCCIÓN DE AUDIO LOCAL (FONDO + MENÚ CON PRECARGA Y CORTE AUTOMÁTICO)
+    // =========================================================================
+    let isSnowmanPlaying = false;
+    let isSnowmanMutedByUser = false;
+    let isMenuSongPlaying = false;
+    let menuProgressTimer = null;
+
+    function updateSnowmanAudioUI(playing) {
+      const iconEl = document.getElementById('audioIcon');
+      const wavesEl = document.getElementById('audioWaves');
+      if (iconEl) iconEl.textContent = playing ? '🔊' : '🔇';
+      if (wavesEl) wavesEl.style.opacity = playing ? '1' : '0.28';
+    }
+
+    function startSnowmanAudio() {
+      const localEl = document.getElementById('localSnowmanAudioEl');
+      if (!localSnowmanObjectUrl || !localEl) {
+        isSnowmanPlaying = false;
+        updateSnowmanAudioUI(false);
+        return;
+      }
+
+      if (localEl.getAttribute('src') !== localSnowmanObjectUrl) {
+        localEl.src = localSnowmanObjectUrl;
+      }
+
+      isSnowmanPlaying = true;
+      isSnowmanMutedByUser = false;
+      updateSnowmanAudioUI(true);
+      localEl.volume = 0.65;
+      localEl.play().catch(() => {
+        isSnowmanPlaying = false;
+        updateSnowmanAudioUI(false);
+      });
+    }
+
+    function pauseSnowmanAudio(byUser = false) {
+      isSnowmanPlaying = false;
+      if (byUser) isSnowmanMutedByUser = true;
+      updateSnowmanAudioUI(false);
+
+      const localEl = document.getElementById('localSnowmanAudioEl');
+      if (localEl && !localEl.paused) {
+        localEl.pause();
+      }
+    }
+
+    function toggleSnowmanAudio() {
+      if (isSnowmanPlaying) {
+        pauseSnowmanAudio(true);
+      } else {
+        if (!localSnowmanObjectUrl) {
+          if (isMenuSongPlaying) stopMenuSong();
+          showToast('⚠️ Falta snowman.mp3 en la carpeta o enlace directo en ⚙️');
+          return;
+        }
+        if (isMenuSongPlaying) stopMenuSong();
+        startSnowmanAudio();
+      }
+    }
+
+    function updateMenuSongPlaybackUI(playing) {
+      const icon = document.getElementById('menuPlayIcon');
+      const label = document.getElementById('menuPlayLabel');
+      const disc = document.getElementById('vinylDisc');
+      if (icon) icon.textContent = playing ? '⏸️' : '▶️';
+      if (label) label.textContent = playing ? 'Pausar Canción' : 'Reproducir Canción';
+      if (disc) {
+        if (playing) {
+          disc.classList.remove('vinyl-paused');
+        } else {
+          disc.classList.add('vinyl-paused');
+        }
+      }
+    }
+
+    function formatSeconds(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function syncMenuProgressAndLyricsFromAudio() {
+      const customEl = document.getElementById('customMenuAudioEl');
+      if (!customEl) return;
+      const current = customEl.currentTime || 0;
+      const duration = isFinite(customEl.duration) && customEl.duration > 0 ? customEl.duration : 1;
+      const pct = Math.min(100, Math.max(0, (current / duration) * 100));
+
+      const bar = document.getElementById('menuSongProgressBar');
+      const nowEl = document.getElementById('menuSongTimeNow');
+      const totalEl = document.getElementById('menuSongTimeTotal');
+
+      if (bar) bar.style.width = `${pct}%`;
+      if (nowEl) nowEl.textContent = formatSeconds(current);
+      if (totalEl && isFinite(customEl.duration) && customEl.duration > 0) {
+        totalEl.textContent = formatSeconds(customEl.duration);
+      }
+
+      renderCurrentLyricLine(current, duration);
+    }
+
+    function startMenuProgressUpdater() {
+      clearInterval(menuProgressTimer);
+      menuProgressTimer = setInterval(() => {
+        if (!isMenuSongPlaying) return;
+        syncMenuProgressAndLyricsFromAudio();
+      }, 150);
+    }
+
+    function startMenuSong() {
+      pauseSnowmanAudio(false);
+
+      const customEl = document.getElementById('customMenuAudioEl');
+      if (!customAudioObjectUrl || !customEl) {
+        isMenuSongPlaying = false;
+        updateMenuSongPlaybackUI(false);
+        showToast('⚠️ Falta cancion.mp3 en la carpeta o enlace directo en ⚙️');
+        return;
+      }
+
+      if (customEl.getAttribute('src') !== customAudioObjectUrl) {
+        customEl.src = customAudioObjectUrl;
+      }
+
+      isMenuSongPlaying = true;
+      updateMenuSongPlaybackUI(true);
+
+      customEl.ontimeupdate = syncMenuProgressAndLyricsFromAudio;
+      customEl.onseeked = syncMenuProgressAndLyricsFromAudio;
+      customEl.volume = 0.9;
+      customEl.play().catch(() => {
+        isMenuSongPlaying = false;
+        updateMenuSongPlaybackUI(false);
+      });
+
+      startMenuProgressUpdater();
+    }
+
+    function stopMenuSong() {
+      isMenuSongPlaying = false;
+      updateMenuSongPlaybackUI(false);
+      clearInterval(menuProgressTimer);
+
+      const customEl = document.getElementById('customMenuAudioEl');
+      if (customEl && !customEl.paused) {
+        customEl.pause();
+      }
+    }
+
+    function toggleMenuSongPlayback() {
+      if (isMenuSongPlaying) {
+        stopMenuSong();
+      } else {
+        startMenuSong();
+      }
+    }
+
+    function restartMenuSong() {
+      const customEl = document.getElementById('customMenuAudioEl');
+      if (customAudioObjectUrl && customEl) {
+        customEl.currentTime = 0;
+        lastRenderedLyricIdx = -1;
+        syncMenuProgressAndLyricsFromAudio();
+      }
+      startMenuSong();
+    }
+
+    function seekMenuSong(event) {
+      const track = document.getElementById('menuSongProgressTrack');
+      const customEl = document.getElementById('customMenuAudioEl');
+      if (!track || !customEl || !customAudioObjectUrl || !isFinite(customEl.duration) || customEl.duration <= 0) {
+        return;
+      }
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      customEl.currentTime = ratio * customEl.duration;
+      lastRenderedLyricIdx = -1;
+      syncMenuProgressAndLyricsFromAudio();
+    }
+
+    // Precarga y desbloqueo de ambos audios desde el primer toque en pantalla (móvil/PC)
+    window.addEventListener(
+      'pointerdown',
+      () => {
+        const snowEl = document.getElementById('localSnowmanAudioEl');
+        const menuEl = document.getElementById('customMenuAudioEl');
+        if (snowEl && localSnowmanObjectUrl && snowEl.readyState === 0) {
+          snowEl.load();
+        }
+        if (menuEl && customAudioObjectUrl && menuEl.readyState === 0) {
+          menuEl.load();
+        }
+      },
+      { once: true }
+    );
+
+    // Sintetizador Web Audio ligero para campanitas del armado y apertura del sobre
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      if (!sharedAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) sharedAudioCtx = new Ctx();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playAssemblyChime(stepIdx) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const freq = notes[stepIdx % notes.length];
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    }
+
+    // =========================================================================
+    // 4. ESCENA 3D PRINCIPAL (THREE.JS): ÁRBOL NEVADO, 10 ADORNOS Y PAREJA FIJA
+    // =========================================================================
+    let scene, camera, renderer;
+    let treeGroup, frontStarMesh, couple3DGroup, envelopeAnchor3D;
+    let snowPoints;
+    let ornamentInteractives = [];
+    let coupleFloatingHearts = [];
+    let assemblyItems = [];
+    let assemblyStartTime = 0;
+    let isAssembling = false;
+    const TOTAL_ASSEMBLY_SEC = 2.15;
+
+    let isDragging = false;
+    let dragMoved = false;
+    let prevPointerX = 0;
+    let targetRotationY = 0;
+    let currentRotationY = 0;
+    const autoRotateSpeed = 0.0032;
+    let targetZoomZ = 8.4;
+    let currentZoomZ = 8.4;
+    let initialPinchDist = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function createWarmGlowTexture(innerColor, outerColor) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.45, outerColor);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function easeOutBack(t) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function registerAssemblyPart(obj, startTime, duration, opts = {}) {
+      assemblyItems.push({
+        obj,
+        startTime,
+        duration,
+        targetScale: opts.targetScale ? opts.targetScale.clone() : obj.scale.clone(),
+        targetY: obj.position.y,
+        dropOffset: opts.dropOffset || 0,
+        soundPlayed: false,
+        onCompleteSound: opts.onCompleteSound || null
+      });
+    }
+
+    function createVoxelCherryCluster(unit = 0.052) {
+      const group = new THREE.Group();
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.35 });
+      const darkRedMat = new THREE.MeshStandardMaterial({ color: 0x9b1b30, roughness: 0.35 });
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x2b7a3d, roughness: 0.6 });
+
+      const positions = [
+        [-unit * 0.55, 0, 0, redMat],
+        [unit * 0.55, 0, 0, darkRedMat],
+        [0, 0, unit * 0.55, redMat],
+        [0, unit * 0.95, unit * 0.15, darkRedMat]
+      ];
+      positions.forEach(([x, y, z, mat]) => {
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(unit, unit, unit), mat);
+        cube.position.set(x, y, z);
+        group.add(cube);
+      });
+
+      const stem = new THREE.Mesh(new THREE.BoxGeometry(unit * 0.25, unit * 0.7, unit * 0.25), stemMat);
+      stem.position.set(0, unit * 1.65, unit * 0.15);
+      stem.rotation.z = -0.25;
+      group.add(stem);
+
+      return group;
+    }
+
+    function addGiftBox(x, y, z, w, h, d, boxColor, ribbonColor, hasCherries = false) {
+      const group = new THREE.Group();
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: boxColor, roughness: 0.45 })
+      );
+      box.castShadow = true;
+      box.receiveShadow = true;
+      group.add(box);
+
+      const ribMat = new THREE.MeshStandardMaterial({ color: ribbonColor, roughness: 0.35 });
+      const rib1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.015, h + 0.015, d * 0.22), ribMat);
+      const rib2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.22, h + 0.015, d + 0.015), ribMat);
+      group.add(rib1, rib2);
+
+      if (hasCherries) {
+        const cherries = createVoxelCherryCluster(0.055);
+        cherries.position.y = h * 0.5 + 0.03;
+        group.add(cherries);
+      }
+
+      group.position.set(x, y, z);
+      treeGroup.add(group);
+      return group;
+    }
+
+    function createStraightFrontStar(outerRadius = 0.36) {
+      const starGroup = new THREE.Group();
+      const shape = new THREE.Shape();
+      const innerRadius = outerRadius * 0.44;
+      const spikes = 5;
+
+      for (let i = 0; i < spikes * 2; i++) {
+        const angle = Math.PI / 2 + (i * Math.PI) / spikes;
+        const r = i % 2 === 0 ? outerRadius : innerRadius;
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.08,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.018,
+        bevelSegments: 2
+      });
+      extrudeGeo.center();
+
+      const starMat = new THREE.MeshStandardMaterial({
+        color: 0xffd166,
+        emissive: 0xffb703,
+        emissiveIntensity: 0.55,
+        roughness: 0.25,
+        metalness: 0.35
+      });
+
+      const mesh = new THREE.Mesh(extrudeGeo, starMat);
+      starGroup.add(mesh);
+
+      const haloTex = createWarmGlowTexture('rgba(255, 244, 184, 0.95)', 'rgba(255, 209, 102, 0.42)');
+      const haloSprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: haloTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      haloSprite.scale.set(1.55, 1.55, 1);
+      haloSprite.position.z = -0.05;
+      starGroup.add(haloSprite);
+
+      return starGroup;
+    }
+
+    function createOrnamentMesh(def, index) {
+      const ornGroup = new THREE.Group();
+      ornGroup.userData.ornamentIndex = index;
+      ornGroup.userData.phase = index * 0.85;
+
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.6, roughness: 0.25 });
+      const mainMat = new THREE.MeshStandardMaterial({
+        color: def.color,
+        emissive: def.color,
+        emissiveIntensity: 0.22,
+        roughness: 0.28,
+        metalness: 0.18
+      });
+      const stripeMat = new THREE.MeshStandardMaterial({
+        color: def.stripe,
+        emissive: def.stripe,
+        emissiveIntensity: 0.18,
+        roughness: 0.35
+      });
+
+      if (def.type === 'bauble') {
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 18), mainMat);
+        sphere.castShadow = true;
+        ornGroup.add(sphere);
+
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.016, 8, 20), stripeMat);
+        band.rotation.x = Math.PI / 2;
+        ornGroup.add(band);
+
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.045, 10), capMat);
+        cap.position.y = 0.15;
+        ornGroup.add(cap);
+      } else if (def.type === 'candycane') {
+        const hookCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.04, -0.15, 0),
+          new THREE.Vector3(-0.04, 0.05, 0),
+          new THREE.Vector3(0.01, 0.14, 0),
+          new THREE.Vector3(0.07, 0.11, 0),
+          new THREE.Vector3(0.08, 0.04, 0)
+        ]);
+        const caneMesh = new THREE.Mesh(new THREE.TubeGeometry(hookCurve, 18, 0.034, 10, false), mainMat);
+        ornGroup.add(caneMesh);
+
+        [-0.09, -0.01, 0.07].forEach((sy, sIdx) => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 8, 14), stripeMat);
+          ring.position.set(sIdx === 2 ? 0.02 : -0.04, sy, 0);
+          ring.rotation.x = Math.PI / 2.2;
+          ornGroup.add(ring);
+        });
+      } else if (def.type === 'bell') {
+        const bellBody = new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.21, 16, 1, true), mainMat);
+        bellBody.material.side = THREE.DoubleSide;
+        ornGroup.add(bellBody);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.02, 8, 18), mainMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = -0.10;
+        ornGroup.add(rim);
+
+        const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), stripeMat);
+        clapper.position.y = -0.11;
+        ornGroup.add(clapper);
+
+        const bow = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), stripeMat);
+        bow.position.y = 0.11;
+        ornGroup.add(bow);
+      } else {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.21, 0.21), mainMat);
+        ornGroup.add(box);
+
+        const rib1 = new THREE.Mesh(new THREE.BoxGeometry(0.222, 0.222, 0.045), stripeMat);
+        const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.222, 0.222), stripeMat);
+        ornGroup.add(rib1, rib2);
+
+        const topBow = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.015, 8, 14), capMat);
+        topBow.position.y = 0.125;
+        ornGroup.add(topBow);
+      }
+
+      const glowTex = createWarmGlowTexture('rgba(255, 240, 190, 0.78)', 'rgba(244, 172, 183, 0.25)');
+      const glowSprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      glowSprite.scale.set(0.62, 0.62, 1);
+      ornGroup.add(glowSprite);
+
+      const hitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 10, 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      ornGroup.add(hitSphere);
+
+      ornGroup.traverse((child) => {
+        child.userData.ornamentIndex = index;
+      });
+
+      return ornGroup;
+    }
+
+    function create3DHeartMesh(scale = 0.08, colorHex = 0xd62828, emissiveHex = 0x7a1c2e) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.28);
+      shape.bezierCurveTo(0, 0.58, -0.48, 0.68, -0.75, 0.38);
+      shape.bezierCurveTo(-1.02, 0.08, -0.78, -0.35, 0, -0.82);
+      shape.bezierCurveTo(0.78, -0.35, 1.02, 0.08, 0.75, 0.38);
+      shape.bezierCurveTo(0.48, 0.68, 0, 0.58, 0, 0.28);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.22,
+        bevelEnabled: true,
+        bevelThickness: 0.08,
+        bevelSize: 0.07,
+        bevelSegments: 3
+      });
+      geo.center();
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: emissiveHex,
+        emissiveIntensity: 0.38,
+        roughness: 0.25,
+        metalness: 0.12
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.scale.set(scale, scale, scale);
+      return mesh;
+    }
+
+    function createHuggingCouple3D() {
+      const couple = new THREE.Group();
+      coupleFloatingHearts = [];
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.65 });
+      const blushMat = new THREE.MeshStandardMaterial({ color: 0xf28482, roughness: 0.75 });
+      const boySweaterMat = new THREE.MeshStandardMaterial({ color: 0x8c2d3c, roughness: 0.72 });
+      const girlSweaterMat = new THREE.MeshStandardMaterial({ color: 0xf4acb7, roughness: 0.72 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2c2228, roughness: 0.85 });
+      const santaRedMat = new THREE.MeshStandardMaterial({ color: 0xc82333, roughness: 0.55 });
+      const whiteFurMat = new THREE.MeshStandardMaterial({ color: 0xfffaf3, roughness: 0.6 });
+      const boyHairMat = new THREE.MeshStandardMaterial({ color: 0x241715, roughness: 0.8 });
+      const girlHairMat = new THREE.MeshStandardMaterial({ color: 0x7c4a32, roughness: 0.75 });
+      const eyeDarkMat = new THREE.MeshStandardMaterial({ color: 0x23120e, roughness: 0.2, metalness: 0.1 });
+      const eyeShineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const smileLineMat = new THREE.MeshBasicMaterial({ color: 0x7a3b32 });
+
+      // 1) ÉL (Derecha, más alto, suéter guindo con bufanda crema y ojitos tiernos)
+      const boy = new THREE.Group();
+      boy.position.set(0.115, 0, -0.01);
+
+      const boyLegs = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.115, 0.36, 12), pantsMat);
+      boyLegs.position.y = 0.18;
+      boy.add(boyLegs);
+
+      const boyTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.44, 14), boySweaterMat);
+      boyTorso.position.y = 0.54;
+      boyTorso.castShadow = true;
+      boy.add(boyTorso);
+
+      const boyScarf = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.026, 8, 18), whiteFurMat);
+      boyScarf.rotation.x = Math.PI / 2;
+      boyScarf.position.y = 0.75;
+      boy.add(boyScarf);
+
+      const boyHeadGroup = new THREE.Group();
+      boyHeadGroup.position.set(0.0, 0.91, 0.01);
+      boyHeadGroup.rotation.z = 0.10;
+
+      const boyHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), skinMat);
+      boyHeadGroup.add(boyHead);
+
+      const boyHair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.167, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        boyHairMat
+      );
+      boyHair.rotation.x = -0.25;
+      boyHeadGroup.add(boyHair);
+
+      [-0.048, 0.048].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 12), eyeDarkMat);
+        eye.position.set(ex, 0.005, 0.149);
+        boyHeadGroup.add(eye);
+
+        const sparkle = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 8), eyeShineMat);
+        sparkle.position.set(ex - 0.005, 0.011, 0.163);
+        boyHeadGroup.add(sparkle);
+      });
+      [-0.078, 0.078].forEach((bx) => {
+        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), blushMat);
+        blush.scale.set(1.25, 0.65, 0.35);
+        blush.position.set(bx, -0.025, 0.146);
+        boyHeadGroup.add(blush);
+      });
+      const boySmile = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0032, 6, 12, Math.PI), smileLineMat);
+      boySmile.rotation.z = Math.PI;
+      boySmile.position.set(0, -0.032, 0.153);
+      boyHeadGroup.add(boySmile);
+
+      const boyHatRim = new THREE.Mesh(new THREE.TorusGeometry(0.154, 0.033, 8, 18), whiteFurMat);
+      boyHatRim.rotation.x = Math.PI / 2 - 0.15;
+      boyHatRim.position.set(0.01, 0.11, -0.01);
+      boyHeadGroup.add(boyHatRim);
+
+      const boyHatCone = new THREE.Mesh(new THREE.ConeGeometry(0.146, 0.28, 14), santaRedMat);
+      boyHatCone.position.set(0.06, 0.24, -0.03);
+      boyHatCone.rotation.z = -0.38;
+      boyHeadGroup.add(boyHatCone);
+
+      const boyPom = new THREE.Mesh(new THREE.SphereGeometry(0.043, 10, 10), whiteFurMat);
+      boyPom.position.set(0.14, 0.36, -0.05);
+      boyHeadGroup.add(boyPom);
+
+      boy.add(boyHeadGroup);
+
+      const boyFrontArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.30, 10), boySweaterMat);
+      boyFrontArm.position.set(-0.12, 0.47, 0.14);
+      boyFrontArm.rotation.z = Math.PI / 2.25;
+      boyFrontArm.rotation.y = 0.22;
+      boy.add(boyFrontArm);
+
+      const boyHand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), skinMat);
+      boyHand.position.set(-0.26, 0.46, 0.16);
+      boy.add(boyHand);
+
+      const boyBackArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.28, 10), boySweaterMat);
+      boyBackArm.position.set(-0.11, 0.49, -0.12);
+      boyBackArm.rotation.z = Math.PI / 2.2;
+      boy.add(boyBackArm);
+
+      couple.add(boy);
+
+      // 2) ELLA (Izquierda, más bajita, suéter rosado clarito, trenza y ojitos brillantes)
+      const girl = new THREE.Group();
+      girl.position.set(-0.115, 0, 0.02);
+
+      const girlLegs = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.10, 0.26, 12), pantsMat);
+      girlLegs.position.y = 0.13;
+      girl.add(girlLegs);
+
+      const girlTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.148, 0.34, 14), girlSweaterMat);
+      girlTorso.position.y = 0.42;
+      girlTorso.castShadow = true;
+      girl.add(girlTorso);
+
+      const girlHeadGroup = new THREE.Group();
+      girlHeadGroup.position.set(0.0, 0.71, 0.02);
+      girlHeadGroup.rotation.z = -0.10;
+
+      const girlHead = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 20), skinMat);
+      girlHeadGroup.add(girlHead);
+
+      const girlHair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.152, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        girlHairMat
+      );
+      girlHair.rotation.x = -0.22;
+      girlHeadGroup.add(girlHair);
+
+      for (let b = 0; b < 4; b++) {
+        const braidBall = new THREE.Mesh(new THREE.SphereGeometry(0.036 - b * 0.004, 10, 10), girlHairMat);
+        braidBall.position.set(-0.132 - b * 0.013, -0.05 - b * 0.06, 0.02);
+        girlHeadGroup.add(braidBall);
+      }
+
+      [-0.044, 0.044].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), eyeDarkMat);
+        eye.position.set(ex, 0.004, 0.136);
+        girlHeadGroup.add(eye);
+
+        const sparkle = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 8, 8), eyeShineMat);
+        sparkle.position.set(ex - 0.0045, 0.010, 0.149);
+        girlHeadGroup.add(sparkle);
+      });
+      [-0.070, 0.070].forEach((bx) => {
+        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 8), blushMat);
+        blush.scale.set(1.25, 0.65, 0.35);
+        blush.position.set(bx, -0.023, 0.133);
+        girlHeadGroup.add(blush);
+      });
+      const girlSmile = new THREE.Mesh(new THREE.TorusGeometry(0.015, 0.003, 6, 12, Math.PI), smileLineMat);
+      girlSmile.rotation.z = Math.PI;
+      girlSmile.position.set(0, -0.030, 0.139);
+      girlHeadGroup.add(girlSmile);
+
+      const girlHatRim = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 18), whiteFurMat);
+      girlHatRim.rotation.x = Math.PI / 2 - 0.15;
+      girlHatRim.position.set(-0.01, 0.10, -0.01);
+      girlHeadGroup.add(girlHatRim);
+
+      const girlHatCone = new THREE.Mesh(new THREE.ConeGeometry(0.134, 0.25, 14), santaRedMat);
+      girlHatCone.position.set(-0.06, 0.21, -0.03);
+      girlHatCone.rotation.z = 0.38;
+      girlHeadGroup.add(girlHatCone);
+
+      const girlPom = new THREE.Mesh(new THREE.SphereGeometry(0.039, 10, 10), whiteFurMat);
+      girlPom.position.set(-0.14, 0.32, -0.05);
+      girlHeadGroup.add(girlPom);
+
+      girl.add(girlHeadGroup);
+
+      const girlHugArm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.25, 10), girlSweaterMat);
+      girlHugArm.position.set(0.11, 0.41, 0.12);
+      girlHugArm.rotation.z = -Math.PI / 2.3;
+      girl.add(girlHugArm);
+
+      couple.add(girl);
+
+      // Corazones 3D reales flotando sobre la pareja
+      [
+        { x: -0.09, y: 1.14, z: 0.06, s: 0.062, color: 0xd62828, emissive: 0x7a1c2e },
+        { x: 0.06, y: 1.28, z: 0.02, s: 0.075, color: 0xe63946, emissive: 0x8c1d35 },
+        { x: 0.20, y: 1.17, z: -0.03, s: 0.052, color: 0xf4acb7, emissive: 0x9b3b5a }
+      ].forEach((cfg, idx) => {
+        const heartMesh = create3DHeartMesh(cfg.s, cfg.color, cfg.emissive);
+        heartMesh.position.set(cfg.x, cfg.y, cfg.z);
+        heartMesh.userData.baseY = cfg.y;
+        heartMesh.userData.phase = idx * 1.7;
+        couple.add(heartMesh);
+        coupleFloatingHearts.push(heartMesh);
+      });
+
+      // Punto de anclaje del sobre a un lado de la pareja (sin taparlos)
+      envelopeAnchor3D = new THREE.Object3D();
+      envelopeAnchor3D.position.set(-0.46, 0.62, 0.22);
+      couple.add(envelopeAnchor3D);
+
+      return couple;
+    }
+
+    function positionStationaryCouple() {
+      if (!couple3DGroup) return;
+      const w = window.innerWidth || 390;
+      const h = window.innerHeight || 844;
+      const aspect = w / Math.max(1, h);
+
+      if (aspect < 0.75) {
+        targetZoomZ = Math.min(10.5, Math.max(8.9, 7.6 + (0.75 - aspect) * 6.2));
+        couple3DGroup.position.set(-0.90, 0.14, 1.12);
+        couple3DGroup.scale.set(0.84, 0.84, 0.84);
+      } else if (w < 768) {
+        targetZoomZ = 8.6;
+        couple3DGroup.position.set(-1.32, 0.04, 1.12);
+        couple3DGroup.scale.set(0.95, 0.95, 0.95);
+      } else {
+        targetZoomZ = 8.4;
+        couple3DGroup.position.set(-1.68, 0.0, 1.10);
+        couple3DGroup.scale.set(1.06, 1.06, 1.06);
+      }
+      couple3DGroup.rotation.y = 0.22;
+
+      if (envelopeAnchor3D) {
+        if (aspect < 0.75) {
+          envelopeAnchor3D.position.set(0.08, 1.66, 0.18);
+        } else {
+          const side = appConfig.envelopeSide === 'right' ? 'right' : 'left';
+          const offsetX = side === 'right' ? 0.48 : -0.46;
+          envelopeAnchor3D.position.set(offsetX, 0.62, 0.22);
+        }
+      }
+    }
+
+    function updateEnvelopeAnchorScreenPosition() {
+      const btn = document.getElementById('coupleEnvelopeBtn');
+      if (!btn || !envelopeAnchor3D || !camera || !renderer) return;
+
+      const splashVisible = !document.getElementById('splashScreen').classList.contains('hidden');
+      const anyModalOpen =
+        !document.getElementById('ornamentModal').classList.contains('hidden') ||
+        !document.getElementById('songModal').classList.contains('hidden') ||
+        !document.getElementById('letterModal').classList.contains('hidden') ||
+        !document.getElementById('adminPasswordModal').classList.contains('hidden') ||
+        !document.getElementById('customizerModal').classList.contains('hidden');
+
+      if (splashVisible || anyModalOpen || (isAssembling && (performance.now() - assemblyStartTime) / 1000 < 1.35)) {
+        btn.classList.add('hidden');
+        return;
+      }
+
+      btn.classList.remove('hidden');
+
+      const worldPos = new THREE.Vector3();
+      envelopeAnchor3D.getWorldPosition(worldPos);
+      worldPos.project(camera);
+
+      const width = renderer.domElement.clientWidth || window.innerWidth;
+      const height = renderer.domElement.clientHeight || window.innerHeight;
+      const x = (worldPos.x * 0.5 + 0.5) * width;
+      const y = (-(worldPos.y * 0.5) + 0.5) * height;
+
+      const halfBtnW = (btn.offsetWidth || 86) * 0.5 + 6;
+      const clampedX = Math.min(width - halfBtnW, Math.max(halfBtnW, x));
+      const clampedY = Math.min(height - 110, Math.max(125, y));
+
+      btn.style.left = `${clampedX}px`;
+      btn.style.top = `${clampedY}px`;
+    }
+
+    function buildSnowParticles() {
+      const count = 420;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 1] = Math.random() * 10 - 0.5;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const snowCanvas = document.createElement('canvas');
+      snowCanvas.width = 32;
+      snowCanvas.height = 32;
+      const sCtx = snowCanvas.getContext('2d');
+      const sGrad = sCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
+      sGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
+      sGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      sCtx.fillStyle = sGrad;
+      sCtx.fillRect(0, 0, 32, 32);
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.14,
+        map: new THREE.CanvasTexture(snowCanvas),
+        transparent: true,
+        depthWrite: false
+      });
+      snowPoints = new THREE.Points(geo, mat);
+      scene.add(snowPoints);
+    }
+
+    function initThreeScene() {
+      const container = document.getElementById('canvasContainer');
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xe6afc6, 0.036);
+
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 60);
+      camera.position.set(0, 2.55, currentZoomZ);
+      camera.lookAt(0, 2.15, 0);
+
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const hemiLight = new THREE.HemisphereLight(0xfff5f8, 0x8f4c63, 0.96);
+      hemiLight.position.set(0, 12, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfff6e9, 0.92);
+      dirLight.position.set(4.5, 9, 6);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      const warmTreeLight = new THREE.PointLight(0xffd166, 0.85, 8);
+      warmTreeLight.position.set(0, 2.3, 1.8);
+      scene.add(warmTreeLight);
+
+      const pinkRimLight = new THREE.PointLight(0xf4acb7, 0.65, 9);
+      pinkRimLight.position.set(-2.5, 3.2, -2.0);
+      scene.add(pinkRimLight);
+
+      const groundGeo = new THREE.SphereGeometry(14, 36, 24);
+      groundGeo.scale(1.4, 0.14, 1.4);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0xfff7fa,
+        roughness: 0.88,
+        metalness: 0.02
+      });
+      const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+      groundMesh.position.y = -1.94;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      const bgPineMat = new THREE.MeshStandardMaterial({ color: 0x8e5778, roughness: 0.9 });
+      [
+        [-4.6, 0.55, -6.5, 0.75],
+        [-3.7, 0.42, -5.8, 0.55],
+        [4.2, 0.62, -6.8, 0.82],
+        [5.1, 0.45, -6.0, 0.60]
+      ].forEach(([bx, by, bz, bs]) => {
+        const bgTree = new THREE.Mesh(new THREE.ConeGeometry(0.42 * bs, 1.35 * bs, 8), bgPineMat);
+        bgTree.position.set(bx, by - 0.1, bz);
+        scene.add(bgTree);
+      });
+
+      treeGroup = new THREE.Group();
+      scene.add(treeGroup);
+
+      assemblyItems = [];
+      ornamentInteractives = [];
+
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.32, 0.75, 14),
+        new THREE.MeshStandardMaterial({ color: 0x5c3324, roughness: 0.85 })
+      );
+      trunk.position.y = 0.36;
+      trunk.castShadow = true;
+      trunk.receiveShadow = true;
+      treeGroup.add(trunk);
+      registerAssemblyPart(trunk, 0.0, 0.35, {
+        onCompleteSound: () => playAssemblyChime(0)
+      });
+
+      const pineDarkMat = new THREE.MeshStandardMaterial({ color: 0x246b35, roughness: 0.68, flatShading: true });
+      const pineLightMat = new THREE.MeshStandardMaterial({ color: 0x2f8543, roughness: 0.65, flatShading: true });
+      const snowTrimMat = new THREE.MeshStandardMaterial({ color: 0xfffafb, roughness: 0.55 });
+
+      const tiers = [
+        { y: 1.08, r: 1.48, h: 1.15, mat: pineDarkMat, start: 0.20 },
+        { y: 1.72, r: 1.24, h: 1.05, mat: pineLightMat, start: 0.34 },
+        { y: 2.32, r: 1.00, h: 0.95, mat: pineDarkMat, start: 0.48 },
+        { y: 2.88, r: 0.76, h: 0.85, mat: pineLightMat, start: 0.62 },
+        { y: 3.40, r: 0.52, h: 0.75, mat: pineDarkMat, start: 0.76 }
+      ];
+
+      tiers.forEach((t, idx) => {
+        const tierGroup = new THREE.Group();
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 14), t.mat);
+        cone.castShadow = true;
+        cone.receiveShadow = true;
+        tierGroup.add(cone);
+
+        const snowRing = new THREE.Mesh(
+          new THREE.TorusGeometry(t.r * 0.94, 0.048, 8, 22),
+          snowTrimMat
+        );
+        snowRing.rotation.x = Math.PI / 2;
+        snowRing.position.y = -t.h * 0.46;
+        tierGroup.add(snowRing);
+
+        tierGroup.position.y = t.y;
+        treeGroup.add(tierGroup);
+        registerAssemblyPart(tierGroup, t.start, 0.36, {
+          dropOffset: 0.35,
+          onCompleteSound: () => playAssemblyChime(idx + 1)
+        });
+      });
+
+      frontStarMesh = createStraightFrontStar(0.35);
+      frontStarMesh.position.set(0, 4.02, 0);
+      treeGroup.add(frontStarMesh);
+      registerAssemblyPart(frontStarMesh, 0.95, 0.40, {
+        dropOffset: 0.45,
+        onCompleteSound: () => playAssemblyChime(5)
+      });
+
+      const giftSpecs = [
+        [-0.78, 0.22, 0.62, 0.44, 0.44, 0.44, 0x7a1c2e, 0x2b7a3d, true],
+        [0.68, 0.20, 0.56, 0.42, 0.40, 0.42, 0xd62828, 0xffd166, false],
+        [0.98, 0.16, 0.22, 0.34, 0.32, 0.34, 0x2b7a3d, 0xf4acb7, false],
+        [-0.38, 0.15, 0.95, 0.32, 0.30, 0.32, 0xf4acb7, 0x7a1c2e, false],
+        [-0.95, 0.17, -0.35, 0.36, 0.34, 0.36, 0xd62828, 0xfffafb, false],
+        [0.72, 0.18, -0.55, 0.38, 0.36, 0.38, 0x7a1c2e, 0xffd166, false]
+      ];
+      giftSpecs.forEach((g, idx) => {
+        const box = addGiftBox(...g);
+        registerAssemblyPart(box, 1.05 + idx * 0.05, 0.34, { dropOffset: 0.25 });
+      });
+
+      couple3DGroup = createHuggingCouple3D();
+      positionStationaryCouple();
+      currentZoomZ = targetZoomZ;
+      camera.position.z = currentZoomZ;
+      scene.add(couple3DGroup);
+      registerAssemblyPart(couple3DGroup, 1.34, 0.42, {
+        targetScale: couple3DGroup.scale.clone()
+      });
+
+      const cherryPositions = [
+        [0.62, 1.35, 0.85],
+        [-0.68, 1.85, 0.65],
+        [0.45, 2.45, 0.56],
+        [-0.36, 2.98, 0.42]
+      ];
+      cherryPositions.forEach(([cx, cy, cz], idx) => {
+        const cherry = createVoxelCherryCluster(0.052);
+        cherry.position.set(cx, cy, cz);
+        cherry.rotation.y = idx * 0.9;
+        treeGroup.add(cherry);
+        registerAssemblyPart(cherry, 1.32 + idx * 0.06, 0.32);
+      });
+
+      const fairyColors = [0xffd166, 0xf4acb7, 0xfffafb, 0xff9f1c];
+      for (let i = 0; i < 24; i++) {
+        const t = i / 24;
+        const y = 0.85 + t * 2.65;
+        const radius = 1.36 * (1 - t * 0.72);
+        const angle = i * 1.15;
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.036, 8, 8),
+          new THREE.MeshBasicMaterial({ color: fairyColors[i % fairyColors.length] })
+        );
+        bulb.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+        treeGroup.add(bulb);
+        registerAssemblyPart(bulb, 1.35 + t * 0.35, 0.25);
+      }
+
+      const ornamentCoords = [
+        { y: 1.05, r: 1.32, angle: -0.35 },
+        { y: 1.18, r: 1.26, angle: 0.72 },
+        { y: 1.48, r: 1.15, angle: 2.05 },
+        { y: 1.65, r: 1.08, angle: -1.45 },
+        { y: 1.92, r: 0.98, angle: 0.12 },
+        { y: 2.12, r: 0.90, angle: 1.35 },
+        { y: 2.40, r: 0.80, angle: -0.82 },
+        { y: 2.62, r: 0.72, angle: 2.65 },
+        { y: 2.92, r: 0.60, angle: 0.48 },
+        { y: 3.22, r: 0.46, angle: -1.15 }
+      ];
+
+      ornamentCoords.forEach((pos, idx) => {
+        const ornObj = createOrnamentMesh(ORNAMENT_DEFINITIONS[idx], idx);
+        ornObj.position.set(
+          Math.cos(pos.angle) * pos.r,
+          pos.y,
+          Math.sin(pos.angle) * pos.r
+        );
+        treeGroup.add(ornObj);
+        ornamentInteractives.push(ornObj);
+        registerAssemblyPart(ornObj, 1.55 + idx * 0.055, 0.34);
+      });
+
+      buildSnowParticles();
+      setupSceneInteractions(renderer.domElement);
+      window.addEventListener('resize', onWindowResize);
+      animateScene();
+    }
+
+    function triggerTreeAssembly() {
+      assemblyStartTime = performance.now();
+      isAssembling = true;
+      assemblyItems.forEach((item) => {
+        item.soundPlayed = false;
+        item.obj.visible = false;
+        item.obj.scale.set(0.001, 0.001, 0.001);
+        item.obj.position.y = item.targetY + item.dropOffset;
+      });
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      const container = document.getElementById('canvasContainer');
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      positionStationaryCouple();
+    }
+
+    function setupSceneInteractions(domEl) {
+      domEl.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        prevPointerX = e.clientX;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointerX;
+        if (Math.abs(dx) > 4) dragMoved = true;
+        prevPointerX = e.clientX;
+        targetRotationY += dx * 0.0085;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && !dragMoved) {
+          handleTapOnScene(e.clientX, e.clientY);
+        }
+        isDragging = false;
+      });
+
+      domEl.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          targetZoomZ = Math.min(11.5, Math.max(5.5, targetZoomZ + e.deltaY * 0.004));
+        },
+        { passive: false }
+      );
+
+      domEl.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            initialPinchDist = Math.hypot(dx, dy);
+          }
+        },
+        { passive: true }
+      );
+
+      domEl.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length === 2 && initialPinchDist > 0) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            const delta = initialPinchDist - dist;
+            targetZoomZ = Math.min(11.5, Math.max(5.5, targetZoomZ + delta * 0.015));
+            initialPinchDist = dist;
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    let starSecretTapCount = 0;
+    let starSecretTapTimer = null;
+
+    function handleTapOnScene(clientX, clientY) {
+      if (!camera || !renderer) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+
+      if (frontStarMesh) {
+        const starHits = raycaster.intersectObject(frontStarMesh, true);
+        if (starHits.length > 0) {
+          starSecretTapCount += 1;
+          clearTimeout(starSecretTapTimer);
+          starSecretTapTimer = setTimeout(() => {
+            starSecretTapCount = 0;
+          }, 2500);
+          if (starSecretTapCount >= 5) {
+            starSecretTapCount = 0;
+            requestCustomizerAccess();
+            return;
+          }
+        }
+      }
+
+      const hits = raycaster.intersectObjects(ornamentInteractives, true);
+      if (hits.length > 0) {
+        const idx = hits[0].object.userData.ornamentIndex;
+        if (typeof idx === 'number') {
+          openOrnamentModal(idx);
+          return;
+        }
+      }
+
+      if (couple3DGroup) {
+        const coupleHits = raycaster.intersectObject(couple3DGroup, true);
+        if (coupleHits.length > 0) {
+          openLetterFromCouple();
+        }
+      }
+    }
+
+    function animateScene() {
+      requestAnimationFrame(animateScene);
+      const now = performance.now();
+      const t = now * 0.001;
+
+      if (isAssembling) {
+        const elapsed = (now - assemblyStartTime) / 1000;
+        let allFinished = true;
+
+        assemblyItems.forEach((item) => {
+          if (elapsed < item.startTime) {
+            allFinished = false;
+            return;
+          }
+          item.obj.visible = true;
+          const rawP = Math.min(1, (elapsed - item.startTime) / item.duration);
+          if (rawP < 1) allFinished = false;
+
+          const eased = easeOutBack(rawP);
+          item.obj.scale.set(
+            item.targetScale.x * eased,
+            item.targetScale.y * eased,
+            item.targetScale.z * eased
+          );
+          item.obj.position.y = item.targetY + item.dropOffset * (1 - Math.min(1, rawP * 1.25));
+
+          if (rawP >= 0.45 && !item.soundPlayed) {
+            item.soundPlayed = true;
+            if (typeof item.onCompleteSound === 'function') item.onCompleteSound();
+          }
+        });
+
+        if (elapsed >= TOTAL_ASSEMBLY_SEC && allFinished) {
+          isAssembling = false;
+        }
+      }
+
+      if (treeGroup) {
+        if (!isDragging) {
+          targetRotationY += autoRotateSpeed;
+        }
+        currentRotationY += (targetRotationY - currentRotationY) * 0.08;
+        treeGroup.rotation.y = currentRotationY;
+      }
+
+      if (frontStarMesh && camera) {
+        frontStarMesh.lookAt(camera.position.x, frontStarMesh.getWorldPosition(new THREE.Vector3()).y, camera.position.z);
+      }
+
+      ornamentInteractives.forEach((orn) => {
+        const pulse = 1 + Math.sin(t * 3.1 + orn.userData.phase) * 0.055;
+        if (!isAssembling) {
+          orn.scale.set(pulse, pulse, pulse);
+        }
+      });
+
+      coupleFloatingHearts.forEach((h) => {
+        h.position.y = h.userData.baseY + Math.sin(t * 2.4 + h.userData.phase) * 0.055;
+        h.rotation.y = Math.sin(t * 1.8 + h.userData.phase) * 0.32;
+      });
+
+      if (snowPoints) {
+        const posAttr = snowPoints.geometry.getAttribute('position');
+        for (let i = 0; i < posAttr.count; i++) {
+          let y = posAttr.getY(i) - 0.014;
+          let x = posAttr.getX(i) + Math.sin(t + i) * 0.0025;
+          if (y < -0.5) y = 9.5;
+          posAttr.setXYZ(i, x, y, posAttr.getZ(i));
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      if (camera) {
+        currentZoomZ += (targetZoomZ - currentZoomZ) * 0.08;
+        camera.position.z = currentZoomZ;
+        camera.lookAt(0, 2.15, 0);
+      }
+
+      updateEnvelopeAnchorScreenPosition();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVEGACIÓN, SOBRE DE PAREJA Y ADORNOS NAVIDEÑOS
+    // =========================================================================
+    let currentOrnamentIdx = 0;
+    let isOpeningEnvelope = false;
+
+    function openLetterFromCouple() {
+      if (isOpeningEnvelope) return;
+      const btn = document.getElementById('coupleEnvelopeBtn');
+      if (btn) {
+        isOpeningEnvelope = true;
+        btn.classList.add('is-opening');
+        playAssemblyChime(4);
+        setTimeout(() => {
+          btn.classList.remove('is-opening');
+          isOpeningEnvelope = false;
+          switchSection('letter');
+        }, 440);
+      } else {
+        switchSection('letter');
+      }
+    }
+
+    function switchSection(section) {
+      ['tree', 'song'].forEach((tab) => {
+        const btn = document.getElementById(`navBtn-${tab}`);
+        if (btn) {
+          if (tab === section) {
+            btn.classList.add('active-tab');
+          } else {
+            btn.classList.remove('active-tab');
+          }
+        }
+      });
+
+      const songModal = document.getElementById('songModal');
+      const letterModal = document.getElementById('letterModal');
+      const ornamentModal = document.getElementById('ornamentModal');
+
+      if (ornamentModal) ornamentModal.classList.add('hidden');
+      if (songModal) songModal.classList.toggle('hidden', section !== 'song');
+      if (letterModal) letterModal.classList.toggle('hidden', section !== 'letter');
+
+      if (section === 'song') {
+        lastRenderedLyricIdx = -1;
+        syncMenuProgressAndLyricsFromAudio();
+        startMenuSong();
+      } else {
+        if (isMenuSongPlaying) {
+          stopMenuSong();
+        }
+        if (!isSnowmanMutedByUser && !isSnowmanPlaying && localSnowmanObjectUrl) {
+          startSnowmanAudio();
+        }
+      }
+    }
+
+    function openOrnamentModal(idx) {
+      currentOrnamentIdx = (idx + 10) % 10;
+      const def = ORNAMENT_DEFINITIONS[currentOrnamentIdx];
+      const msg = appConfig.ornaments[currentOrnamentIdx] || DEFAULT_CONFIG.ornaments[currentOrnamentIdx];
+
+      document.getElementById('modalOrnamentIconBox').textContent = def.icon;
+      document.getElementById('modalOrnamentTag').textContent = `Adorno #${currentOrnamentIdx + 1} de 10`;
+      document.getElementById('modalOrnamentTitle').textContent = def.title;
+      document.getElementById('modalOrnamentMessage').textContent = msg;
+
+      document.getElementById('ornamentModal').classList.remove('hidden');
+      playAssemblyChime(currentOrnamentIdx);
+    }
+
+    function navigateOrnament(delta) {
+      openOrnamentModal(currentOrnamentIdx + delta);
+    }
+
+    function closeOrnamentModal() {
+      document.getElementById('ornamentModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. APLICAR CONFIGURACIÓN, PERSONALIZADOR Y GENERADOR DE QR NORMAL
+    // =========================================================================
+    function renderDualColoredTitle(elementId, titleText, theme) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const clean = (titleText || 'Feliz Navidad').trim();
+
+      if (theme === 'white') {
+        el.innerHTML = `<span class="text-white">${escapeHtml(clean)}</span>`;
+        return;
+      }
+      if (theme === 'gold') {
+        el.innerHTML = `<span class="text-dorado">${escapeHtml(clean)}</span>`;
+        return;
+      }
+
+      const words = clean.split(/\s+/);
+      const firstClass = theme === 'green-red' ? 'text-verdePino' : 'text-rojoNav';
+      const secondClass = theme === 'green-red' ? 'text-rojoNav' : 'text-verdePino';
+
+      if (words.length >= 2) {
+        const mid = Math.ceil(words.length / 2);
+        const part1 = words.slice(0, mid).join(' ');
+        const part2 = words.slice(mid).join(' ');
+        el.innerHTML = `<span class="${firstClass}">${escapeHtml(part1)}</span> <span class="${secondClass}">${escapeHtml(part2)}</span>`;
+      } else {
+        el.innerHTML = `<span class="${firstClass}">${escapeHtml(clean)}</span>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyConfigToUI() {
+      renderDualColoredTitle('mainTitleDisplay', appConfig.mainTitle, appConfig.titleTheme);
+      renderDualColoredTitle('splashTitleDisplay', appConfig.mainTitle, appConfig.titleTheme);
+
+      document.getElementById('subTitleDisplay').textContent = appConfig.subTitle || DEFAULT_CONFIG.subTitle;
+      document.getElementById('bgSongBadgeLabel').textContent = appConfig.snowmanLabel || 'Snowman';
+      document.getElementById('envelopeBtnLabelDisplay').textContent =
+        appConfig.envelopeBtnText || DEFAULT_CONFIG.envelopeBtnText;
+
+      document.getElementById('menuSongTitleDisplay').textContent =
+        appConfig.menuSongTitle || DEFAULT_CONFIG.menuSongTitle;
+      document.getElementById('menuSongArtistDisplay').textContent =
+        appConfig.menuSongArtist || DEFAULT_CONFIG.menuSongArtist;
+      document.getElementById('menuSongReasonDisplay').textContent =
+        appConfig.menuSongReason || DEFAULT_CONFIG.menuSongReason;
+
+      updateLyricTranslationModeUI();
+      updateLyricSyncOffsetBadge();
+      const customEl = document.getElementById('customMenuAudioEl');
+      const currSec = customEl && isFinite(customEl.currentTime) ? customEl.currentTime : 0;
+      const durSec = customEl && isFinite(customEl.duration) ? customEl.duration : 1;
+      renderCurrentLyricLine(currSec, durSec);
+
+      document.getElementById('letterHeadingDisplay').textContent =
+        appConfig.letterHeading || DEFAULT_CONFIG.letterHeading;
+      document.getElementById('letterSignatureDisplay').textContent =
+        appConfig.letterSignature || DEFAULT_CONFIG.letterSignature;
+
+      const bodyContainer = document.getElementById('letterBodyDisplay');
+      bodyContainer.innerHTML = '';
+      (appConfig.letterBody || DEFAULT_CONFIG.letterBody)
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .forEach((paragraph) => {
+          const p = document.createElement('p');
+          p.textContent = paragraph;
+          bodyContainer.appendChild(p);
+        });
+
+      const customBtn = document.getElementById('openCustomBtn');
+      if (customBtn) {
+        customBtn.classList.toggle('hidden', Boolean(appConfig.giftMode));
+      }
+
+      positionStationaryCouple();
+    }
+
+    function requestCustomizerAccess() {
+      const modal = document.getElementById('adminPasswordModal');
+      const input = document.getElementById('adminPasswordInput');
+      const err = document.getElementById('adminPasswordError');
+      if (!modal || !input) {
+        openCustomizer();
+        return;
+      }
+      input.value = '';
+      input.type = 'password';
+      if (err) err.classList.add('hidden');
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeAdminPasswordModal() {
+      const modal = document.getElementById('adminPasswordModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const input = document.getElementById('adminPasswordInput');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function submitAdminPassword() {
+      const input = document.getElementById('adminPasswordInput');
+      const err = document.getElementById('adminPasswordError');
+      const entered = (input && input.value) || '';
+      const expected = appConfig.adminPassword || DEFAULT_CONFIG.adminPassword;
+
+      if (entered === expected) {
+        closeAdminPasswordModal();
+        openCustomizer();
+      } else {
+        if (err) err.classList.remove('hidden');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+    }
+
+    function openCustomizer() {
+      document.getElementById('cfgMainTitle').value = appConfig.mainTitle || DEFAULT_CONFIG.mainTitle;
+      document.getElementById('cfgSubTitle').value = appConfig.subTitle || DEFAULT_CONFIG.subTitle;
+      document.getElementById('cfgTitleTheme').value = appConfig.titleTheme || 'red-green';
+      document.getElementById('cfgSnowmanLabel').value = appConfig.snowmanLabel || 'Snowman';
+      document.getElementById('cfgSnowmanUrl').value = appConfig.snowmanUrl || '';
+      document.getElementById('cfgMenuSongUrl').value = appConfig.menuSongUrl || '';
+      document.getElementById('cfgMenuSongTitle').value = appConfig.menuSongTitle || DEFAULT_CONFIG.menuSongTitle;
+      document.getElementById('cfgMenuSongArtist').value = appConfig.menuSongArtist || DEFAULT_CONFIG.menuSongArtist;
+      document.getElementById('cfgMenuSongReason').value = appConfig.menuSongReason || DEFAULT_CONFIG.menuSongReason;
+      document.getElementById('cfgEnvelopeBtnText').value =
+        appConfig.envelopeBtnText || DEFAULT_CONFIG.envelopeBtnText;
+      document.getElementById('cfgEnvelopeSide').value = appConfig.envelopeSide || 'left';
+      document.getElementById('cfgLetterHeading').value = appConfig.letterHeading || DEFAULT_CONFIG.letterHeading;
+      document.getElementById('cfgLetterBody').value = appConfig.letterBody || DEFAULT_CONFIG.letterBody;
+      document.getElementById('cfgLetterSignature').value =
+        appConfig.letterSignature || DEFAULT_CONFIG.letterSignature;
+      document.getElementById('cfgAdminPassword').value =
+        appConfig.adminPassword || DEFAULT_CONFIG.adminPassword;
+      document.getElementById('cfgGiftMode').checked = Boolean(appConfig.giftMode);
+
+      populateLyricsPreviewTextarea(appConfig.lyricsLines);
+      lyricsTextareaManuallyEdited = false;
+      updateAudioBadgesUI();
+
+      const list = document.getElementById('cfgOrnamentsList');
+      list.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const def = ORNAMENT_DEFINITIONS[i];
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = `
+          <span class="text-sm w-6 text-center shrink-0">${def.icon}</span>
+          <input id="cfgOrnament-${i}" type="text" value="${escapeHtml(appConfig.ornaments[i] || DEFAULT_CONFIG.ornaments[i])}" class="flex-1 px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/15 text-white text-xs">
+        `;
+        list.appendChild(row);
+      }
+
+      document.getElementById('customizerModal').classList.remove('hidden');
+    }
+
+    function closeCustomizer() {
+      document.getElementById('customizerModal').classList.add('hidden');
+    }
+
+    async function saveAndApplyConfig() {
+      if (activeLyricsDetectionPromise) {
+        showToast('⏳ Terminando de sincronizar la letra...');
+        await activeLyricsDetectionPromise;
+      }
+
+      const prevMenuTitle = appConfig.menuSongTitle;
+      const newMenuTitle = document.getElementById('cfgMenuSongTitle').value.trim() || DEFAULT_CONFIG.menuSongTitle;
+      const newMenuArtist = document.getElementById('cfgMenuSongArtist').value.trim() || DEFAULT_CONFIG.menuSongArtist;
+
+      appConfig.mainTitle = document.getElementById('cfgMainTitle').value.trim() || DEFAULT_CONFIG.mainTitle;
+      appConfig.subTitle = document.getElementById('cfgSubTitle').value.trim() || DEFAULT_CONFIG.subTitle;
+      appConfig.titleTheme = document.getElementById('cfgTitleTheme').value || 'red-green';
+      appConfig.snowmanLabel = document.getElementById('cfgSnowmanLabel').value.trim() || 'Snowman';
+      appConfig.snowmanUrl = document.getElementById('cfgSnowmanUrl').value.trim();
+      appConfig.menuSongUrl = document.getElementById('cfgMenuSongUrl').value.trim();
+      appConfig.menuSongTitle = newMenuTitle;
+      appConfig.menuSongArtist = newMenuArtist;
+      appConfig.menuSongReason =
+        document.getElementById('cfgMenuSongReason').value.trim() || DEFAULT_CONFIG.menuSongReason;
+
+      appConfig.envelopeBtnText =
+        document.getElementById('cfgEnvelopeBtnText').value.trim() || DEFAULT_CONFIG.envelopeBtnText;
+      appConfig.envelopeSide = document.getElementById('cfgEnvelopeSide').value || 'left';
+      appConfig.letterHeading =
+        document.getElementById('cfgLetterHeading').value.trim() || DEFAULT_CONFIG.letterHeading;
+      appConfig.letterBody = document.getElementById('cfgLetterBody').value.trim() || DEFAULT_CONFIG.letterBody;
+      appConfig.letterSignature =
+        document.getElementById('cfgLetterSignature').value.trim() || DEFAULT_CONFIG.letterSignature;
+      appConfig.adminPassword =
+        document.getElementById('cfgAdminPassword').value.trim() || DEFAULT_CONFIG.adminPassword;
+      appConfig.giftMode = document.getElementById('cfgGiftMode').checked;
+
+      for (let i = 0; i < 10; i++) {
+        const inp = document.getElementById(`cfgOrnament-${i}`);
+        if (inp) {
+          appConfig.ornaments[i] = inp.value.trim() || DEFAULT_CONFIG.ornaments[i];
+        }
+      }
+
+      if (lyricsTextareaManuallyEdited) {
+        appConfig.lyricsLines = parseLyricsPreviewTextarea(
+          document.getElementById('cfgSyncedLyricsPreview').value
+        );
+        lyricsTextareaManuallyEdited = false;
+      }
+
+      const snowmanFileInput = document.getElementById('cfgLocalSnowmanFile');
+      if (snowmanFileInput && snowmanFileInput.files && snowmanFileInput.files[0]) {
+        const file = snowmanFileInput.files[0];
+        await saveAudioFileToDB('snowman', file);
+        if (localSnowmanObjectUrl && localSnowmanObjectUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(localSnowmanObjectUrl);
+        }
+        localSnowmanObjectUrl = URL.createObjectURL(file);
+        savedSnowmanMeta = { name: file.name, size: file.size };
+        const localEl = document.getElementById('localSnowmanAudioEl');
+        localEl.src = localSnowmanObjectUrl;
+        localEl.load();
+      } else if (appConfig.snowmanUrl && !savedSnowmanMeta) {
+        localSnowmanObjectUrl = appConfig.snowmanUrl;
+        const localEl = document.getElementById('localSnowmanAudioEl');
+        localEl.src = localSnowmanObjectUrl;
+        localEl.load();
+      }
+
+      const menuFileInput = document.getElementById('cfgCustomAudioFile');
+      if (menuFileInput && menuFileInput.files && menuFileInput.files[0]) {
+        const file = menuFileInput.files[0];
+        await saveAudioFileToDB('menu', file);
+        if (customAudioObjectUrl && customAudioObjectUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(customAudioObjectUrl);
+        }
+        customAudioObjectUrl = URL.createObjectURL(file);
+        savedMenuMeta = { name: file.name, size: file.size };
+        const customEl = document.getElementById('customMenuAudioEl');
+        customEl.src = customAudioObjectUrl;
+        customEl.load();
+        bindMenuAudioLifecycle(customEl);
+
+        if (appConfig.menuSongTitle === DEFAULT_CONFIG.menuSongTitle) {
+          const exactDur = await getAudioFileDurationSec(file);
+          const parsed = await detectSongMetadataFromFile(file);
+          appConfig.menuSongTitle = parsed.title;
+          appConfig.menuSongArtist = parsed.artist || 'Para Ti ✨';
+          document.getElementById('cfgMenuSongTitle').value = appConfig.menuSongTitle;
+          document.getElementById('cfgMenuSongArtist').value = appConfig.menuSongArtist;
+          await autoDetectAndTranslateSong(parsed.title, parsed.artist, exactDur);
+        }
+      } else {
+        if (appConfig.menuSongUrl && !savedMenuMeta) {
+          customAudioObjectUrl = appConfig.menuSongUrl;
+          const customEl = document.getElementById('customMenuAudioEl');
+          customEl.src = customAudioObjectUrl;
+          customEl.load();
+          bindMenuAudioLifecycle(customEl);
+        }
+        if (newMenuTitle !== prevMenuTitle && newMenuTitle !== DEFAULT_CONFIG.menuSongTitle) {
+          await autoDetectAndTranslateSong(newMenuTitle, newMenuArtist);
+        }
+      }
+
+      saveConfigToStorage();
+      applyConfigToUI();
+      updateAudioBadgesUI();
+      closeCustomizer();
+      showToast('✅ ¡Cambios y audios guardados!');
+
+      if (!isMenuSongPlaying && !isSnowmanMutedByUser && localSnowmanObjectUrl) {
+        startSnowmanAudio();
+      }
+    }
+
+    function getFinalShareableUrl() {
+      saveConfigToStorage();
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const useCleanShort = document.getElementById('qrCleanShortToggle')?.checked;
+      if (useCleanShort) {
+        return base;
+      }
+
+      // Solo incluir en el enlace los campos modificados respecto a los valores por defecto
+      // para mantener el QR corto con cuadros y líneas grandes
+      const diff = {};
+      const fieldPairs = [
+        ['t', 'mainTitle'],
+        ['st', 'subTitle'],
+        ['th', 'titleTheme'],
+        ['sl', 'snowmanLabel'],
+        ['su', 'snowmanUrl'],
+        ['mu', 'menuSongUrl'],
+        ['mt', 'menuSongTitle'],
+        ['ma', 'menuSongArtist'],
+        ['mr', 'menuSongReason'],
+        ['eb', 'envelopeBtnText'],
+        ['es', 'envelopeSide'],
+        ['lh', 'letterHeading'],
+        ['lb', 'letterBody'],
+        ['ls', 'letterSignature']
+      ];
+
+      fieldPairs.forEach(([shortKey, fullKey]) => {
+        if (appConfig[fullKey] !== undefined && appConfig[fullKey] !== DEFAULT_CONFIG[fullKey]) {
+          diff[shortKey] = appConfig[fullKey];
+        }
+      });
+
+      const changedOrns = {};
+      let hasChangedOrn = false;
+      for (let i = 0; i < 10; i++) {
+        if (appConfig.ornaments[i] !== DEFAULT_CONFIG.ornaments[i]) {
+          changedOrns[i] = appConfig.ornaments[i];
+          hasChangedOrn = true;
+        }
+      }
+      if (hasChangedOrn) {
+        diff.o = changedOrns;
+      }
+
+      if (Object.keys(diff).length === 0) {
+        return base;
+      }
+
+      const encoded = encodeConfigToHash(diff);
+      return `${base}#cfg=${encoded}`;
+    }
+
+    function copyShareableConfigLink() {
+      const shareUrl = getFinalShareableUrl();
+
+      const tempInput = document.createElement('input');
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('🔗 ¡Enlace copiado listo para tu código QR!');
+      } catch (e) {
+        showToast('⚠️ Copia el enlace desde la barra de direcciones');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function generateAndShowQrInModal() {
+      const shareUrl = getFinalShareableUrl();
+      const card = document.getElementById('qrPreviewCard');
+      const box = document.getElementById('qrCodeCanvasBox');
+      const urlPreview = document.getElementById('qrEncodedUrlPreview');
+      if (!card || !box) return;
+
+      box.innerHTML = '';
+      card.classList.remove('hidden');
+      if (urlPreview) {
+        urlPreview.textContent = shareUrl.length > 75 ? `${shareUrl.slice(0, 72)}...` : shareUrl;
+      }
+
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(box, {
+            text: shareUrl,
+            width: 256,
+            height: 256,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          showToast('📱 ¡Código QR normal generado!');
+        } catch (err) {
+          box.innerHTML = `<p class="text-xs text-rose-700 p-2">Activa la casilla "Enlace corto normal" de abajo para generar el QR con cuadros grandes.</p>`;
+        }
+      } else {
+        box.innerHTML = `<p class="text-xs text-rose-700 p-2">No se pudo cargar el generador QR. Copia el enlace arriba y pégalo en Chrome → Crear código QR.</p>`;
+      }
+    }
+
+    function downloadGeneratedQrPng() {
+      const box = document.getElementById('qrCodeCanvasBox');
+      if (!box) return;
+      const sourceCanvas = box.querySelector('canvas');
+      const sourceImg = box.querySelector('img');
+
+      const exportSharpQr = (drawSource) => {
+        const margin = 48;
+        const size = 560;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = size + margin * 2;
+        outCanvas.height = size + margin * 2;
+        const ctx = outCanvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        ctx.drawImage(drawSource, margin, margin, size, size);
+
+        const link = document.createElement('a');
+        link.href = outCanvas.toDataURL('image/png');
+        link.download = 'QR-Regalo-Navidad.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('⬇️ ¡Imagen QR descargada en alta nitidez!');
+      };
+
+      if (sourceCanvas) {
+        exportSharpQr(sourceCanvas);
+      } else if (sourceImg && sourceImg.src) {
+        const img = new Image();
+        img.onload = () => exportSharpQr(img);
+        img.src = sourceImg.src;
+      } else {
+        showToast('⚠️ Primero genera el código QR');
+      }
+    }
+
+    function resetDefaultConfig() {
+      appConfig = {
+        ...DEFAULT_CONFIG,
+        ornaments: [...DEFAULT_CONFIG.ornaments],
+        lyricsLines: DEFAULT_CONFIG.lyricsLines.map((l) => ({ ...l }))
+      };
+      saveConfigToStorage();
+      applyConfigToUI();
+      openCustomizer();
+      showToast('🔄 Textos originales restaurados');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initThreeScene();
+      applyConfigToUI();
+      await restoreSavedAudioFromIndexedDB();
+
+      if (
+        appConfig.menuSongTitle &&
+        appConfig.menuSongTitle !== DEFAULT_CONFIG.menuSongTitle &&
+        (!Array.isArray(appConfig.lyricsLines) || appConfig.lyricsLines.length === 0)
+      ) {
+        const customEl = document.getElementById('customMenuAudioEl');
+        const dur = customEl && isFinite(customEl.duration) ? customEl.duration : 0;
+        await autoDetectAndTranslateSong(appConfig.menuSongTitle, appConfig.menuSongArtist, dur);
+      }
+
+      const menuAudioInput = document.getElementById('cfgCustomAudioFile');
+      if (menuAudioInput) {
+        menuAudioInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const exactDurSec = await getAudioFileDurationSec(file);
+          const parsed = await detectSongMetadataFromFile(file);
+          const displayArtist = parsed.artist || 'Para Ti ✨';
+          document.getElementById('cfgMenuSongTitle').value = parsed.title;
+          document.getElementById('cfgMenuSongArtist').value = displayArtist;
+          appConfig.menuSongTitle = parsed.title;
+          appConfig.menuSongArtist = displayArtist;
+          appConfig.lyricSyncOffset = 0;
+          lastRenderedLyricIdx = -1;
+          applyConfigToUI();
+          await autoDetectAndTranslateSong(parsed.title, parsed.artist, exactDurSec);
+        });
+      }
+
+      const lyricsPreviewBox = document.getElementById('cfgSyncedLyricsPreview');
+      if (lyricsPreviewBox) {
+        lyricsPreviewBox.addEventListener('input', () => {
+          lyricsTextareaManuallyEdited = true;
+        });
+      }
+
+      const startBtn = document.getElementById('startExperienceBtn');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => {
+          const splash = document.getElementById('splashScreen');
+          const hud = document.getElementById('hudOverlay');
+          splash.style.opacity = '0';
+          setTimeout(() => {
+            splash.classList.add('hidden');
+            hud.style.opacity = '1';
+          }, 380);
+
+          triggerTreeAssembly();
+          if (localSnowmanObjectUrl) {
+            startSnowmanAudio();
+          } else {
+            updateSnowmanAudioUI(false);
+          }
+
+          setTimeout(() => {
+            const hint = document.getElementById('gestureHint');
+            if (hint) hint.style.opacity = '0.78';
+          }, 6000);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
