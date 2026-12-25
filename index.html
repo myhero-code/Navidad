@@ -871,6 +871,10 @@
       giftMode: true
     };
 
+    // Huella automática del código: si actualizas DEFAULT_CONFIG en index.html,
+    // cualquier navegador o celular reemplaza al instante los datos viejos sin abrir ⚙️
+    const DEFAULT_CONFIG_SIG = JSON.stringify(DEFAULT_CONFIG);
+
     let appConfig = loadConfig();
     const SNOWMAN_CANDIDATES = ['snowman.mp3', 'Snowman.mp3', 'snowman.mp3.mp3', 'Snowman.mp3.mp3', 'snowman.m4a', 'fondo.mp3'];
     const MENU_SONG_CANDIDATES = ['cancion.mp3', 'Cancion.mp3', 'canción.mp3', 'cancion.mp3.mp3', 'Cancion.mp3.mp3', 'cancion.m4a', 'loverboy.mp3', 'Loverboy.mp3'];
@@ -1089,6 +1093,15 @@
       };
     }
 
+    function isPlaceholderLyrics(lines) {
+      if (!Array.isArray(lines) || lines.length === 0) return true;
+      return (
+        lines.length === 3 &&
+        lines[0] &&
+        lines[0].orig === 'Every note of this song reminds me of you ❤️'
+      );
+    }
+
     async function restoreSavedAudioFromIndexedDB() {
       const localEl = document.getElementById('localSnowmanAudioEl');
       const customEl = document.getElementById('customMenuAudioEl');
@@ -1220,17 +1233,17 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.menuSongTitle === 'All I Want for Christmas Is You') {
-            delete parsed.menuSongTitle;
-            delete parsed.menuSongArtist;
-            delete parsed.lyricsLines;
+          // Solo conserva la memoria local si pertenece a esta misma versión del código (DEFAULT_CONFIG_SIG)
+          if (parsed._defaultSig === DEFAULT_CONFIG_SIG) {
+            merged = {
+              ...merged,
+              ...parsed,
+              ornaments: Array.isArray(parsed.ornaments) ? parsed.ornaments : merged.ornaments,
+              lyricsLines: Array.isArray(parsed.lyricsLines) && parsed.lyricsLines.length ? parsed.lyricsLines : merged.lyricsLines
+            };
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
           }
-          merged = {
-            ...merged,
-            ...parsed,
-            ornaments: Array.isArray(parsed.ornaments) ? parsed.ornaments : merged.ornaments,
-            lyricsLines: Array.isArray(parsed.lyricsLines) && parsed.lyricsLines.length ? parsed.lyricsLines : merged.lyricsLines
-          };
         }
       } catch (e) {}
 
@@ -1295,6 +1308,7 @@
     }
 
     function saveConfigToStorage() {
+      appConfig._defaultSig = DEFAULT_CONFIG_SIG;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
       } catch (e) {}
@@ -1745,7 +1759,6 @@
               if (statusEl) {
                 statusEl.textContent = `✅ Sincronizada: ${appConfig.menuSongTitle} (${withSpanish.length} líneas)`;
               }
-              showToast(`🎶 Sincronizada: ${appConfig.menuSongTitle}`);
               return;
             }
           }
@@ -1773,7 +1786,6 @@
           saveConfigToStorage();
           applyConfigToUI();
           if (statusEl) statusEl.textContent = '✅ Letra sincronizada y traducida: Loverboy (A-Wall)';
-          showToast('🎶 Letra traducida al español: Loverboy');
           return;
         }
 
@@ -3676,10 +3688,12 @@
       applyConfigToUI();
       await restoreSavedAudioFromIndexedDB();
 
+      // Si configuraste el título de la canción en DEFAULT_CONFIG sin letra personalizada,
+      // descarga y traduce automáticamente la letra en español sin abrir ⚙️
       if (
         appConfig.menuSongTitle &&
-        appConfig.menuSongTitle !== DEFAULT_CONFIG.menuSongTitle &&
-        (!Array.isArray(appConfig.lyricsLines) || appConfig.lyricsLines.length === 0)
+        appConfig.menuSongTitle !== 'Nuestra Canción Especial' &&
+        isPlaceholderLyrics(appConfig.lyricsLines)
       ) {
         const customEl = document.getElementById('customMenuAudioEl');
         const dur = customEl && isFinite(customEl.duration) ? customEl.duration : 0;
