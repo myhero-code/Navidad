@@ -8,16 +8,16 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Three.js r128 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Three.js r128 (diferido para abrir al instante en celular) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 
-  <!-- QRCode.js para generar y descargar el QR en 1 clic -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-  <!-- Google Fonts -->
+  <!-- Google Fonts (carga asíncrona para no bloquear la pantalla inicial) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;600;700&family=Patrick+Hand&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;600;700&family=Patrick+Hand&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  </noscript>
 
   <script>
     tailwind.config = {
@@ -227,9 +227,9 @@
     <span id="toastText">✅ Cambios guardados</span>
   </div>
 
-  <!-- REPRODUCTORES DE AUDIO CON PRECARGA INMEDIATA DESDE LA CARPETA (snowman.mp3 y cancion.mp3) -->
-  <audio id="localSnowmanAudioEl" src="snowman.mp3" preload="auto" loop class="hidden"></audio>
-  <audio id="customMenuAudioEl" src="cancion.mp3" preload="auto" class="hidden"></audio>
+  <!-- REPRODUCTORES DE AUDIO DESDE LA CARPETA (snowman.mp3 y cancion.mp3) -->
+  <audio id="localSnowmanAudioEl" src="snowman.mp3" preload="metadata" loop class="hidden"></audio>
+  <audio id="customMenuAudioEl" src="cancion.mp3" preload="none" class="hidden"></audio>
 
   <!-- BOTÓN SOBRE ANCLADO JUNTO A LA PAREJA ABRAZADA EN 3D (SIN TAPARLOS) -->
   <button
@@ -599,7 +599,7 @@
         <div id="letterBodyDisplay" class="font-hand text-[22px] sm:text-[23px] leading-[1.46] text-[#2b141c] space-y-3.5 pt-1"></div>
 
         <p id="letterSignatureDisplay" class="font-serifSub italic font-bold text-lg text-guindo text-right pt-2 border-t border-guindo/15">
-          Con mucho cariño, para ti ❤️
+          Con mucho cariño para ti, te amo❤️
         </p>
       </div>
     </div>
@@ -816,6 +816,7 @@
     // 1. CONFIGURACIÓN PERSISTENTE Y ALMACENAMIENTO PERMANENTE DE AUDIO (INDEXEDDB)
     // =========================================================================
     const STORAGE_KEY = 'xmas_3d_local_audio_couple_v7';
+    const CONFIG_SIG_KEY = 'xmas_3d_default_cfg_sig_v1';
     const AUDIO_DB_NAME = 'Xmas3DPermanentAudioDB';
     const AUDIO_STORE_NAME = 'audioFiles';
 
@@ -871,16 +872,23 @@
       giftMode: true
     };
 
-    // Huella automática del código: si actualizas DEFAULT_CONFIG en index.html,
-    // cualquier navegador o celular reemplaza al instante los datos viejos sin abrir ⚙️
-    const DEFAULT_CONFIG_SIG = JSON.stringify(DEFAULT_CONFIG);
+    function computeDefaultConfigSignature() {
+      const str = JSON.stringify(DEFAULT_CONFIG);
+      let hash = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    const DEFAULT_CONFIG_SIG = computeDefaultConfigSignature();
 
     let appConfig = loadConfig();
     const SNOWMAN_CANDIDATES = ['snowman.mp3', 'Snowman.mp3', 'snowman.mp3.mp3', 'Snowman.mp3.mp3', 'snowman.m4a', 'fondo.mp3'];
     const MENU_SONG_CANDIDATES = ['cancion.mp3', 'Cancion.mp3', 'canción.mp3', 'cancion.mp3.mp3', 'Cancion.mp3.mp3', 'cancion.m4a', 'loverboy.mp3', 'Loverboy.mp3'];
     let snowmanCandidateIdx = 0;
     let menuCandidateIdx = 0;
-    // Precarga inmediata desde la carpeta raíz o enlace directo guardado
     let localSnowmanObjectUrl = appConfig.snowmanUrl || SNOWMAN_CANDIDATES[0];
     let customAudioObjectUrl = appConfig.menuSongUrl || MENU_SONG_CANDIDATES[0];
     let savedSnowmanMeta = null;
@@ -924,7 +932,6 @@
           tx.onerror = () => reject(tx.error);
         });
       } catch (e) {
-        console.warn('Error al guardar audio en IndexedDB:', e);
         return false;
       }
     }
@@ -1093,15 +1100,6 @@
       };
     }
 
-    function isPlaceholderLyrics(lines) {
-      if (!Array.isArray(lines) || lines.length === 0) return true;
-      return (
-        lines.length === 3 &&
-        lines[0] &&
-        lines[0].orig === 'Every note of this song reminds me of you ❤️'
-      );
-    }
-
     async function restoreSavedAudioFromIndexedDB() {
       const localEl = document.getElementById('localSnowmanAudioEl');
       const customEl = document.getElementById('customMenuAudioEl');
@@ -1118,7 +1116,6 @@
       bindSnowmanAudioLifecycle(localEl);
       bindMenuAudioLifecycle(customEl);
 
-      // Si el usuario guardó archivos personalizados en IndexedDB, sobrescriben la ruta por defecto
       const snowRec = await loadAudioFileFromDB('snowman');
       if (snowRec && snowRec.buffer) {
         const blob = new Blob([snowRec.buffer], { type: snowRec.type || 'audio/mpeg' });
@@ -1188,9 +1185,7 @@
           applyConfigToUI();
           await autoDetectAndTranslateSong(detected.title, detected.artist, dur);
         }
-      } catch (e) {
-        console.warn('No se pudo analizar el audio alojado:', e);
-      }
+      } catch (e) {}
     }
 
     function encodeConfigToHash(cfg) {
@@ -1229,20 +1224,27 @@
         lyricsLines: DEFAULT_CONFIG.lyricsLines.map((l) => ({ ...l }))
       };
 
+      // Si editaste DEFAULT_CONFIG en el código y lo subiste a GitHub, limpiar automáticamente la caché vieja
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          // Solo conserva la memoria local si pertenece a esta misma versión del código (DEFAULT_CONFIG_SIG)
-          if (parsed._defaultSig === DEFAULT_CONFIG_SIG) {
+        const prevSig = localStorage.getItem(CONFIG_SIG_KEY);
+        if (prevSig !== DEFAULT_CONFIG_SIG) {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.setItem(CONFIG_SIG_KEY, DEFAULT_CONFIG_SIG);
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.menuSongTitle === 'All I Want for Christmas Is You') {
+              delete parsed.menuSongTitle;
+              delete parsed.menuSongArtist;
+              delete parsed.lyricsLines;
+            }
             merged = {
               ...merged,
               ...parsed,
               ornaments: Array.isArray(parsed.ornaments) ? parsed.ornaments : merged.ornaments,
               lyricsLines: Array.isArray(parsed.lyricsLines) && parsed.lyricsLines.length ? parsed.lyricsLines : merged.lyricsLines
             };
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
           }
         }
       } catch (e) {}
@@ -1308,10 +1310,18 @@
     }
 
     function saveConfigToStorage() {
-      appConfig._defaultSig = DEFAULT_CONFIG_SIG;
       try {
+        localStorage.setItem(CONFIG_SIG_KEY, DEFAULT_CONFIG_SIG);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
       } catch (e) {}
+    }
+
+    function isDefaultPlaceholderLyrics(lines) {
+      if (!Array.isArray(lines) || lines.length === 0) return true;
+      return (
+        lines.length === DEFAULT_CONFIG.lyricsLines.length &&
+        lines[0].orig === DEFAULT_CONFIG.lyricsLines[0].orig
+      );
     }
 
     function showToast(msg) {
@@ -1474,9 +1484,7 @@
             if (!result.artist && v1Artist) result.artist = v1Artist;
           }
         }
-      } catch (e) {
-        console.warn('No se pudieron leer etiquetas del audio:', e);
-      }
+      } catch (e) {}
 
       return result;
     }
@@ -1934,7 +1942,7 @@
     }
 
     // =========================================================================
-    // 3. REPRODUCCIÓN DE AUDIO LOCAL (FONDO + MENÚ CON PRECARGA Y CORTE AUTOMÁTICO)
+    // 3. REPRODUCCIÓN DE AUDIO LOCAL (FONDO + MENÚ CON CORTE AUTOMÁTICO)
     // =========================================================================
     let isSnowmanPlaying = false;
     let isSnowmanMutedByUser = false;
@@ -2116,22 +2124,6 @@
       syncMenuProgressAndLyricsFromAudio();
     }
 
-    // Precarga y desbloqueo de ambos audios desde el primer toque en pantalla (móvil/PC)
-    window.addEventListener(
-      'pointerdown',
-      () => {
-        const snowEl = document.getElementById('localSnowmanAudioEl');
-        const menuEl = document.getElementById('customMenuAudioEl');
-        if (snowEl && localSnowmanObjectUrl && snowEl.readyState === 0) {
-          snowEl.load();
-        }
-        if (menuEl && customAudioObjectUrl && menuEl.readyState === 0) {
-          menuEl.load();
-        }
-      },
-      { once: true }
-    );
-
     // Sintetizador Web Audio ligero para campanitas del armado y apertura del sobre
     let sharedAudioCtx = null;
     function getAudioCtx() {
@@ -2175,6 +2167,7 @@
     let assemblyItems = [];
     let assemblyStartTime = 0;
     let isAssembling = false;
+    let pendingAssemblyOnInit = false;
     const TOTAL_ASSEMBLY_SEC = 2.15;
 
     let isDragging = false;
@@ -2187,8 +2180,8 @@
     let currentZoomZ = 8.4;
     let initialPinchDist = 0;
 
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
+    let raycaster = null;
+    let pointer = null;
 
     function createWarmGlowTexture(innerColor, outerColor) {
       const canvas = document.createElement('canvas');
@@ -2750,9 +2743,18 @@
     }
 
     function initThreeScene() {
+      if (typeof THREE === 'undefined') {
+        setTimeout(initThreeScene, 60);
+        return;
+      }
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2();
+
       const container = document.getElementById('canvasContainer');
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
+      const isMobile = w < 768;
 
       scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0xe6afc6, 0.036);
@@ -2761,11 +2763,13 @@
       camera.position.set(0, 2.55, currentZoomZ);
       camera.lookAt(0, 2.15, 0);
 
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile, powerPreference: 'high-performance' });
       renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.shadowMap.enabled = !isMobile;
+      if (!isMobile) {
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
       container.appendChild(renderer.domElement);
 
       const hemiLight = new THREE.HemisphereLight(0xfff5f8, 0x8f4c63, 0.96);
@@ -2774,9 +2778,11 @@
 
       const dirLight = new THREE.DirectionalLight(0xfff6e9, 0.92);
       dirLight.position.set(4.5, 9, 6);
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.width = 1024;
-      dirLight.shadow.mapSize.height = 1024;
+      dirLight.castShadow = !isMobile;
+      if (!isMobile) {
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+      }
       scene.add(dirLight);
 
       const warmTreeLight = new THREE.PointLight(0xffd166, 0.85, 8);
@@ -2951,10 +2957,18 @@
       buildSnowParticles();
       setupSceneInteractions(renderer.domElement);
       window.addEventListener('resize', onWindowResize);
+      if (pendingAssemblyOnInit) {
+        pendingAssemblyOnInit = false;
+        triggerTreeAssembly();
+      }
       animateScene();
     }
 
     function triggerTreeAssembly() {
+      if (!assemblyItems.length) {
+        pendingAssemblyOnInit = true;
+        return;
+      }
       assemblyStartTime = performance.now();
       isAssembling = true;
       assemblyItems.forEach((item) => {
@@ -3039,7 +3053,7 @@
     let starSecretTapTimer = null;
 
     function handleTapOnScene(clientX, clientY) {
-      if (!camera || !renderer) return;
+      if (!camera || !renderer || !raycaster || !pointer) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -3539,8 +3553,6 @@
         return base;
       }
 
-      // Solo incluir en el enlace los campos modificados respecto a los valores por defecto
-      // para mantener el QR corto con cuadros y líneas grandes
       const diff = {};
       const fieldPairs = [
         ['t', 'mainTitle'],
@@ -3601,20 +3613,37 @@
       document.body.removeChild(tempInput);
     }
 
-    function generateAndShowQrInModal() {
+    function ensureQrCodeLibrary() {
+      return new Promise((resolve) => {
+        if (typeof QRCode !== 'undefined') {
+          resolve(true);
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function generateAndShowQrInModal() {
       const shareUrl = getFinalShareableUrl();
       const card = document.getElementById('qrPreviewCard');
       const box = document.getElementById('qrCodeCanvasBox');
       const urlPreview = document.getElementById('qrEncodedUrlPreview');
       if (!card || !box) return;
 
-      box.innerHTML = '';
+      box.innerHTML = '<p class="text-xs text-guindo/70 p-2">Generando QR...</p>';
       card.classList.remove('hidden');
       if (urlPreview) {
         urlPreview.textContent = shareUrl.length > 75 ? `${shareUrl.slice(0, 72)}...` : shareUrl;
       }
 
-      if (typeof QRCode !== 'undefined') {
+      const loaded = await ensureQrCodeLibrary();
+      box.innerHTML = '';
+
+      if (loaded && typeof QRCode !== 'undefined') {
         try {
           new QRCode(box, {
             text: shareUrl,
@@ -3683,22 +3712,24 @@
       showToast('🔄 Textos originales restaurados');
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      initThreeScene();
+    window.addEventListener('DOMContentLoaded', () => {
       applyConfigToUI();
-      await restoreSavedAudioFromIndexedDB();
+      initThreeScene();
 
-      // Si configuraste el título de la canción en DEFAULT_CONFIG sin letra personalizada,
-      // descarga y traduce automáticamente la letra en español sin abrir ⚙️
-      if (
-        appConfig.menuSongTitle &&
-        appConfig.menuSongTitle !== 'Nuestra Canción Especial' &&
-        isPlaceholderLyrics(appConfig.lyricsLines)
-      ) {
-        const customEl = document.getElementById('customMenuAudioEl');
-        const dur = customEl && isFinite(customEl.duration) ? customEl.duration : 0;
-        await autoDetectAndTranslateSong(appConfig.menuSongTitle, appConfig.menuSongArtist, dur);
-      }
+      // Cargar audios y letras en segundo plano sin frenar la apertura inicial en el celular
+      setTimeout(async () => {
+        await restoreSavedAudioFromIndexedDB();
+
+        if (
+          appConfig.menuSongTitle &&
+          appConfig.menuSongTitle !== 'Nuestra Canción Especial' &&
+          isDefaultPlaceholderLyrics(appConfig.lyricsLines)
+        ) {
+          const customEl = document.getElementById('customMenuAudioEl');
+          const dur = customEl && isFinite(customEl.duration) ? customEl.duration : 0;
+          autoDetectAndTranslateSong(appConfig.menuSongTitle, appConfig.menuSongArtist, dur);
+        }
+      }, 600);
 
       const menuAudioInput = document.getElementById('cfgCustomAudioFile');
       if (menuAudioInput) {
